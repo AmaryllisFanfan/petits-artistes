@@ -74,6 +74,10 @@ node --test tests/monstres.test.js
 Les tests couvrent les collisions, les portes ouvertes et verrouillées, les
 murs des couloirs et la validation de la construction des enclos.
 
+Ces commandes sont aussi exécutées automatiquement par GitHub Actions sur
+chaque pull request et à chaque modification de `main`. Le robot est défini
+dans `.github/workflows/tests.yml` ; une coche verte indique que tout est bon.
+
 ## Réglages
 
 - **Voix et sons** : active/désactive la lecture audio des consignes.
