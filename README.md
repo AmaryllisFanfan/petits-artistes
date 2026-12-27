@@ -1,35 +1,46 @@
-# ✏️ Les Petits Artistes
+# Les Petits Artistes
 
-Application web d'apprentissage du dessin progressif pour jeune enfant (dès 5 ans),
-pensée pour développer la préhension du crayon et le graphisme, avec un mode gaucher.
+Application web de **démonstration de dessin** pour jeune enfant (dès 5 ans) :
+l'application **montre** chaque tracé étape par étape (crayon animé + consignes
+audio en français), et l'enfant **reproduit sur papier avec un vrai crayon**.
+Pensée pour développer la préhension et le graphisme, avec un mode gaucher.
 
 ## Utilisation
 
-Ouvrir `index.html` dans un navigateur (ordinateur ou tablette). Aucune installation,
-aucun serveur nécessaire : tout est dans un seul fichier.
+Ouvrir `index.html` dans un navigateur, ou utiliser la version en ligne
+(GitHub Pages). Sur tablette : « Ajouter à l'écran d'accueil » pour une icône
+dédiée, utilisable hors connexion après le premier chargement.
 
-## Fonctionnalités
+## Comment ça marche
 
-- **4 personnages progressifs** : Dino le gentil 🦕, Croc le crocodile 🐊,
-  Momo le monstre 👾, Ptéro le ptérodactyle 🦅 — chacun décomposé en 6 étapes
-  (traits simples → courbes → cercles → assemblage).
-- **Guidage à l'écran** : tracé en pointillés, point de départ vert pulsant,
-  flèche de direction, modèle des étapes déjà réalisées en filigrane.
-- **Mode gaucher** (activé par défaut) : les consignes s'affichent à droite,
-  la main gauche dessine à gauche sans jamais les cacher. Désactivable dans les réglages.
-- **Gros crayon** : trait épais plus facile à contrôler pour les petits doigts.
-- **Encouragements** : félicitations à chaque étape, étoiles à chaque dessin terminé,
-  confettis, messages positifs. Les étoiles sont sauvegardées (localStorage).
-- **Dessin libre** : un espace de création sans contrainte.
-- **7 couleurs** de crayon au choix.
+1. L'enfant choisit un exercice.
+2. L'application **démontre** le tracé : un crayon animé dessine le trait,
+   avec point de départ vert et flèche de direction. La consigne est **lue à
+   voix haute** (synthèse vocale française).
+3. L'enfant **reproduit sur sa feuille** avec son crayon, à son rythme
+   (gros boutons Lecture / Pause / Replay / Modèle complet).
+4. Il appuie sur **« ✓ J'ai fait ! »** pour passer à l'étape suivante.
+5. À la fin : étoiles, confettis et félicitations audio. Les étoiles sont
+   sauvegardées sur l'appareil.
 
-## Conseils d'accompagnement
+## Contenus
 
-- Installer la tablette sur une table, dans le sens qui convient à l'enfant.
-- Commencer par Dino ou Croc (niveau « Facile »), à raison de quelques minutes par jour.
-- Valoriser l'effort plutôt que la précision : l'application celebre chaque étape.
+**1. Je m'échauffe (graphisme)** — progression en 6 exercices :
+la pluie (lignes verticales), les étagères (horizontales), les vagues,
+les bulles (ronds), les montagnes (ponts), l'escargot (spirale).
+
+**2. Je dessine un personnage** — 7 modèles, du plus facile au plus difficile :
+poisson, chat, mouton, chien, dino, crocodile, monstre.
+
+## Réglages
+
+- **Voix et sons** : active/désactive la lecture audio des consignes.
+- **Mode gaucher** : consignes à droite + démonstration **en miroir**,
+  dans le sens de la main gauche. Le bouton 🪞 dans le lecteur permet
+  d'inverser la démonstration à tout moment.
 
 ## Personnalisation
 
-Les personnages et leurs étapes sont définis dans le tableau `CHARACTERS`
-(chaque étape = un tracé SVG + une consigne en français). Il est facile d'en ajouter.
+Les exercices sont définis dans les tableaux `GRAPHISME` et `DESSINS`
+(chaque étape = un tracé SVG + un texte + un audio). Des helpers
+(`circlePath`, `spiralPath`, `cloudPath`…) facilitent la création de formes.

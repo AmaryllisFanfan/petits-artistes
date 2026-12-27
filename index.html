@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Les Petits Artistes — Apprendre à dessiner</title>
+<title>Les Petits Artistes — Je regarde, je dessine !</title>
 <style>
   :root {
     --bg: #fff8f0;
@@ -20,232 +20,155 @@
     --shadow: 0 4px 20px rgba(38, 70, 83, 0.08);
     --radius: 24px;
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
   html, body {
-    height: 100%;
-    overflow: hidden;
+    height: 100%; overflow: hidden;
     font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    touch-action: none;
+    background: var(--bg); color: var(--text);
   }
-
   #app { display: flex; flex-direction: column; height: 100%; }
-
-  /* ---------- Écrans ---------- */
   .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
   .screen.active { display: flex; }
 
   /* ---------- Accueil ---------- */
-  #screen-home { align-items: center; justify-content: center; padding: 24px; gap: 8px; overflow-y: auto; }
-
-  .logo { text-align: center; margin-bottom: 8px; }
-  .logo h1 { font-size: clamp(1.8rem, 5vw, 3rem); color: var(--primary-dark); text-shadow: 2px 2px 0 var(--accent); }
-  .logo p { color: var(--text-light); font-size: clamp(0.95rem, 2.5vw, 1.2rem); margin-top: 4px; }
-
-  .char-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 20px;
-    width: 100%;
-    max-width: 720px;
-    margin-top: 16px;
+  #screen-home { overflow-y: auto; padding: 20px 16px 32px; align-items: center; }
+  .logo { text-align: center; margin-bottom: 6px; }
+  .logo h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); color: var(--primary-dark); text-shadow: 2px 2px 0 var(--accent); }
+  .logo p { color: var(--text-light); font-size: clamp(0.95rem, 2.5vw, 1.15rem); margin-top: 4px; }
+  .section-title {
+    width: 100%; max-width: 760px; margin: 18px 0 10px;
+    font-size: 1.25rem; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
   }
-
-  .char-card {
-    background: var(--card);
-    border: 3px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  .section-title .line { flex: 1; height: 3px; border-radius: 3px; background: var(--border); }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px; width: 100%; max-width: 760px;
+  }
+  .card {
+    background: var(--card); border: 3px solid var(--border); border-radius: var(--radius);
+    padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
     box-shadow: var(--shadow);
   }
-  .char-card:active { transform: scale(0.95); }
-  .char-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(255, 140, 66, 0.2); }
-  .char-card svg { width: 110px; height: 110px; }
-  .char-card .name { font-size: 1.2rem; font-weight: bold; color: var(--text); }
-  .char-card .level { font-size: 0.8rem; color: var(--text-light); background: var(--bg); padding: 3px 12px; border-radius: 999px; }
-  .char-card .stars-earned { color: var(--star); font-size: 1rem; letter-spacing: 2px; min-height: 1.2em; }
-
-  .home-controls { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  .card:active { transform: scale(0.95); }
+  .card:hover { border-color: var(--primary); transform: translateY(-3px); }
+  .card svg { width: 96px; height: 96px; }
+  .card .name { font-size: 1.05rem; font-weight: bold; text-align: center; }
+  .card .level { font-size: 0.78rem; color: var(--text-light); background: var(--bg); padding: 3px 12px; border-radius: 999px; }
+  .card .stars-earned { color: var(--star); font-size: 0.95rem; letter-spacing: 2px; min-height: 1.2em; }
+  .home-controls { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
 
   /* ---------- Boutons ---------- */
   .btn {
-    border: none;
-    border-radius: 999px;
-    padding: 14px 28px;
-    font-family: inherit;
-    font-size: 1.05rem;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    border: none; border-radius: 999px; padding: 14px 26px;
+    font-family: inherit; font-size: 1.05rem; font-weight: bold; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     transition: transform 0.1s, box-shadow 0.1s;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
-    user-select: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.12); user-select: none;
   }
   .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
   .btn-primary { background: var(--primary); color: white; }
   .btn-secondary { background: var(--secondary); color: white; }
   .btn-ghost { background: var(--card); color: var(--text); border: 2px solid var(--border); box-shadow: none; }
-  .btn-big { padding: 18px 36px; font-size: 1.3rem; }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-big { padding: 18px 32px; font-size: 1.35rem; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* ---------- Écran de dessin ---------- */
-  #screen-draw { position: relative; }
-
-  .draw-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    gap: 8px;
-    flex-wrap: wrap;
+  /* ---------- Lecteur de démonstration ---------- */
+  .play-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; gap: 8px; flex-wrap: wrap;
   }
-  .draw-header .title { font-size: 1.15rem; font-weight: bold; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
-  .draw-header .title svg { width: 36px; height: 36px; }
-
+  .play-header .title { font-size: 1.15rem; font-weight: bold; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+  .play-header .title svg { width: 38px; height: 38px; }
   .steps-indicator { display: flex; gap: 6px; align-items: center; }
-  .step-dot {
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--border); border: 2px solid transparent;
-    transition: all 0.2s;
-  }
+  .step-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border); transition: all 0.2s; }
   .step-dot.done { background: var(--success); }
   .step-dot.current { background: var(--primary); transform: scale(1.3); box-shadow: 0 0 0 3px rgba(255,140,66,0.25); }
 
-  .draw-main { flex: 1; display: flex; position: relative; overflow: hidden; flex-direction: row-reverse; }
-  /* Mode gaucher : consignes à DROITE (la main gauche dessine à gauche sans les cacher).
-     HTML : canvas d'abord, panneau ensuite. row = canvas à gauche / panneau à droite. */
-  .draw-main.lefty { flex-direction: row; }
-
-  .canvas-wrap {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    min-width: 0;
+  .play-main { flex: 1; display: flex; position: relative; overflow: hidden; flex-direction: row-reverse; }
+  .play-main.lefty { flex-direction: row; }
+  .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px; min-width: 0; }
+  #stage {
+    position: relative; width: min(94%, 560px); aspect-ratio: 1;
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); border: 3px solid var(--border); overflow: hidden;
   }
-
-  #canvas-stack {
-    position: relative;
-    width: min(92%, 560px);
-    aspect-ratio: 1;
-    background: white;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    border: 3px solid var(--border);
-    overflow: hidden;
+  #demo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .paper-hint {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    background: var(--accent); color: var(--text); font-size: 0.85rem; font-weight: bold;
+    padding: 6px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
   }
-  #canvas-stack canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
-  #guide-canvas { pointer-events: none; }
-  #draw-canvas { touch-action: none; cursor: crosshair; }
-
-  /* Panneau d'instructions */
   .side-panel {
-    width: min(300px, 38vw);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 4px 16px 16px;
-    justify-content: center;
+    width: min(320px, 40vw); display: flex; flex-direction: column;
+    gap: 12px; padding: 16px 4px 16px 16px; justify-content: center;
   }
-  .draw-main.lefty .side-panel { padding: 16px 16px 16px 4px; }
-
+  .play-main.lefty .side-panel { padding: 16px 16px 16px 4px; }
   .instruction-card {
-    background: var(--card);
-    border: 3px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
-    text-align: center;
+    background: var(--card); border: 3px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow); text-align: center;
   }
   .instruction-card .step-label { font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
-  .instruction-card .step-text { font-size: 1.25rem; font-weight: bold; margin: 8px 0 12px; line-height: 1.35; }
-  .instruction-card .step-hint { font-size: 0.95rem; color: var(--secondary); }
-  .instruction-card svg { width: 120px; height: 120px; margin: 4px auto; display: block; }
+  .instruction-card .step-text { font-size: 1.3rem; font-weight: bold; margin: 8px 0; line-height: 1.35; }
+  .instruction-card .listen { margin-top: 6px; }
+  .play-actions { display: flex; flex-direction: column; gap: 10px; }
+  .play-actions .row { display: flex; gap: 10px; }
+  .play-actions .row .btn { flex: 1; font-size: 1.5rem; padding: 14px 0; }
 
-  .draw-actions { display: flex; flex-direction: column; gap: 10px; }
-  .draw-actions .row { display: flex; gap: 10px; }
-  .draw-actions .row .btn { flex: 1; justify-content: center; }
-
-  /* ---------- Écran de réussite ---------- */
+  /* ---------- Réussite ---------- */
   #screen-success {
-    align-items: center; justify-content: center;
-    text-align: center; padding: 24px; gap: 16px;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 24px; gap: 16px; overflow-y: auto;
     background: linear-gradient(160deg, #fff8f0 0%, #fff0e0 100%);
-    overflow-y: auto;
   }
   .success-stars { font-size: 3.5rem; letter-spacing: 12px; animation: pop 0.5s ease; }
   @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
   .success-title { font-size: clamp(1.6rem, 5vw, 2.4rem); color: var(--primary-dark); }
-  .success-msg { font-size: 1.2rem; color: var(--text); max-width: 420px; line-height: 1.5; }
+  .success-msg { font-size: 1.2rem; max-width: 420px; line-height: 1.5; }
   #success-canvas {
-    width: min(70vw, 300px); aspect-ratio: 1;
-    background: white; border-radius: var(--radius);
-    border: 3px solid var(--accent); box-shadow: var(--shadow);
+    width: min(70vw, 300px); aspect-ratio: 1; background: white;
+    border-radius: var(--radius); border: 3px solid var(--accent); box-shadow: var(--shadow);
   }
   .success-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-  /* ---------- Confettis ---------- */
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
   /* ---------- Réglages ---------- */
   .settings-row {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--card); border: 2px solid var(--border);
-    border-radius: 16px; padding: 14px 18px; gap: 12px;
-    width: 100%; max-width: 480px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+    padding: 14px 18px; width: 100%; max-width: 480px;
   }
   .settings-row label { font-size: 1rem; font-weight: bold; }
   .settings-row .desc { font-size: 0.8rem; color: var(--text-light); font-weight: normal; }
   .toggle {
-    width: 60px; height: 34px; border-radius: 999px;
-    background: var(--border); position: relative; cursor: pointer;
-    transition: background 0.2s; flex-shrink: 0; border: none;
+    width: 60px; height: 34px; border-radius: 999px; background: var(--border);
+    position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; border: none;
   }
   .toggle::after {
-    content: ''; position: absolute; top: 4px; left: 4px;
-    width: 26px; height: 26px; border-radius: 50%;
-    background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    transition: transform 0.2s;
+    content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px;
+    border-radius: 50%; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;
   }
   .toggle.on { background: var(--secondary); }
   .toggle.on::after { transform: translateX(26px); }
 
-  .color-dots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .color-dot {
-    width: 44px; height: 44px; border-radius: 50%;
-    border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    cursor: pointer; transition: transform 0.1s;
-  }
-  .color-dot:active { transform: scale(0.9); }
-  .color-dot.selected { outline: 3px solid var(--text); outline-offset: 2px; transform: scale(1.1); }
-
   @media (max-width: 700px) {
-    .draw-main, .draw-main.lefty { flex-direction: column; }
-    .side-panel, .draw-main.lefty .side-panel {
+    .play-main, .play-main.lefty { flex-direction: column; }
+    .side-panel, .play-main.lefty .side-panel {
       width: 100%; flex-direction: row; align-items: center;
       padding: 8px 12px; gap: 10px; order: 2;
     }
-    .instruction-card { flex: 1; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; }
-    .instruction-card svg { width: 56px; height: 56px; margin: 0; flex-shrink: 0; }
-    .instruction-card .step-text { font-size: 1rem; margin: 2px 0; }
-    .instruction-card .step-hint { display: none; }
+    .instruction-card { flex: 1; padding: 10px; text-align: left; }
+    .instruction-card .step-text { font-size: 1.05rem; margin: 2px 0; }
     .instruction-card .step-label { display: none; }
-    .draw-actions { flex-direction: row; }
-    .draw-actions .row { flex: 1; }
-    .canvas-wrap { order: 1; }
+    .instruction-card .listen { display: none; }
+    .play-actions { flex-direction: row; align-items: center; }
+    .play-actions .row { flex: 1; }
+    .play-actions .btn-big { font-size: 1.1rem; padding: 14px 18px; }
+    .stage-wrap { order: 1; }
+    .paper-hint { font-size: 0.75rem; }
   }
 </style>
 </head>
@@ -256,66 +179,61 @@
   <section id="screen-home" class="screen active">
     <div class="logo">
       <h1>✏️ Les Petits Artistes</h1>
-      <p>Apprends à dessiner pas à pas, à ton rythme !</p>
+      <p>Je regarde la démonstration… puis je dessine sur ma feuille !</p>
     </div>
-    <div class="char-grid" id="char-grid"></div>
+    <div class="section-title"><span>1️⃣ Je m'échauffe</span><div class="line"></div></div>
+    <div class="card-grid" id="grid-graphisme"></div>
+    <div class="section-title"><span>2️⃣ Je dessine un personnage</span><div class="line"></div></div>
+    <div class="card-grid" id="grid-dessin"></div>
     <div class="home-controls">
       <button class="btn btn-ghost" id="btn-settings">⚙️ Réglages</button>
-      <button class="btn btn-ghost" id="btn-free">🎨 Dessin libre</button>
     </div>
-
     <div id="settings-panel" style="display:none; flex-direction:column; gap:12px; align-items:center; margin-top:16px; width:100%;">
       <div class="settings-row">
         <div>
-          <label>Mode gaucher</label>
-          <div class="desc">Les consignes s'affichent à droite, pour ne pas être cachées par la main.</div>
+          <label>🔊 Voix et sons</label>
+          <div class="desc">Les consignes sont lues à voix haute en français.</div>
         </div>
-        <button class="toggle on" id="toggle-lefty" aria-label="Mode gaucher"></button>
+        <button class="toggle on" id="toggle-sound" aria-label="Sons"></button>
       </div>
       <div class="settings-row">
         <div>
-          <label>Gros crayon</label>
-          <div class="desc">Un trait plus épais, plus facile à contrôler.</div>
+          <label>✋ Mode gaucher</label>
+          <div class="desc">Consignes à droite + démonstration en miroir, dans le sens de la main gauche.</div>
         </div>
-        <button class="toggle on" id="toggle-thick" aria-label="Gros crayon"></button>
-      </div>
-      <div class="settings-row" style="flex-direction:column; align-items:stretch;">
-        <label>Couleur du crayon</label>
-        <div class="color-dots" id="color-dots"></div>
+        <button class="toggle on" id="toggle-lefty" aria-label="Mode gaucher"></button>
       </div>
     </div>
   </section>
 
-  <!-- ========== DESSIN ========== -->
-  <section id="screen-draw" class="screen">
-    <div class="draw-header">
+  <!-- ========== LECTEUR ========== -->
+  <section id="screen-play" class="screen">
+    <div class="play-header">
       <button class="btn btn-ghost" id="btn-back" style="padding:10px 18px;">←</button>
-      <div class="title" id="draw-title"></div>
+      <div class="title" id="play-title"></div>
       <div class="steps-indicator" id="steps-indicator"></div>
     </div>
-    <div class="draw-main lefty" id="draw-main">
-      <div class="canvas-wrap">
-        <div id="canvas-stack">
-          <canvas id="guide-canvas"></canvas>
-          <canvas id="draw-canvas"></canvas>
+    <div class="play-main lefty" id="play-main">
+      <div class="stage-wrap">
+        <div id="stage">
+          <canvas id="demo-canvas"></canvas>
+          <div class="paper-hint">✏️ À toi sur ta feuille !</div>
         </div>
       </div>
       <div class="side-panel">
         <div class="instruction-card">
-          <svg id="step-preview" viewBox="0 0 200 200"></svg>
-          <div>
-            <div class="step-label" id="step-label"></div>
-            <div class="step-text" id="step-text"></div>
-            <div class="step-hint" id="step-hint"></div>
-          </div>
+          <div class="step-label" id="step-label"></div>
+          <div class="step-text" id="step-text"></div>
+          <button class="btn btn-ghost listen" id="btn-listen">🔊 Écouter</button>
         </div>
-        <div class="draw-actions">
+        <div class="play-actions">
           <div class="row">
-            <button class="btn btn-ghost" id="btn-undo">↩️</button>
-            <button class="btn btn-ghost" id="btn-clear">🧽</button>
-            <button class="btn btn-ghost" id="btn-show-guide">👁️</button>
+            <button class="btn btn-ghost" id="btn-playpause" aria-label="Lecture ou pause">⏸️</button>
+            <button class="btn btn-ghost" id="btn-replay" aria-label="Rejouer">🔁</button>
+            <button class="btn btn-ghost" id="btn-model" aria-label="Modèle complet">👁️</button>
+            <button class="btn btn-ghost" id="btn-mirror" aria-label="Miroir">🪞</button>
           </div>
-          <button class="btn btn-primary btn-big" id="btn-next-step">J'ai fini ! →</button>
+          <button class="btn btn-primary btn-big" id="btn-done">✓ J'ai fait !</button>
         </div>
       </div>
     </div>
@@ -323,14 +241,14 @@
 
   <!-- ========== RÉUSSITE ========== -->
   <section id="screen-success" class="screen">
-    <div class="success-stars" id="success-stars">⭐⭐⭐</div>
+    <div class="success-stars">⭐⭐⭐</div>
     <h2 class="success-title" id="success-title">Bravo !</h2>
     <canvas id="success-canvas" width="600" height="600"></canvas>
     <p class="success-msg" id="success-msg"></p>
     <div class="success-actions">
       <button class="btn btn-ghost" id="btn-retry">🔁 Refaire</button>
       <button class="btn btn-secondary" id="btn-home">🏠 Accueil</button>
-      <button class="btn btn-primary" id="btn-next-char">Suivant →</button>
+      <button class="btn btn-primary" id="btn-next">Suivant →</button>
     </div>
   </section>
 </div>
@@ -340,746 +258,583 @@
 'use strict';
 
 /* ============================================================
-   DONNÉES : personnages et étapes progressives
-   Chaque étape = un tracé SVG (viewBox 0 0 200 200) + consignes.
-   La progression suit les compétences graphiques de l'enfant :
-   traits verticaux/horizontaux → courbes → cercles → assemblage.
+   Helpters de tracés (viewBox 0 0 200 200)
    ============================================================ */
+function ellipsePath(cx, cy, rx, ry) {
+  return "M " + (cx - rx) + " " + cy +
+    " a " + rx + " " + ry + " 0 1 0 " + (2 * rx) + " 0" +
+    " a " + rx + " " + ry + " 0 1 0 " + (-2 * rx) + " 0";
+}
+function circlePath(cx, cy, r) { return ellipsePath(cx, cy, r, r); }
+function polyPath(pts, close) {
+  return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + (close ? " Z" : "");
+}
+function spiralPath(cx, cy, rStart, rEnd, turns) {
+  const pts = [], N = turns * 70;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = t * turns * 2 * Math.PI, r = rStart + (rEnd - rStart) * t;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return polyPath(pts, false);
+}
+function cloudPath(cx, cy, r, bumps, amp) {
+  const pts = [], N = 240;
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * 2 * Math.PI, rr = r + amp * Math.sin(bumps * a);
+    pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
+  }
+  return polyPath(pts, true);
+}
 
-const CHARACTERS = [
+/* ============================================================
+   CONTENUS : graphisme (échauffements) + personnages
+   Chaque étape : texte affiché, audio lu, tracé SVG, point de départ.
+   ============================================================ */
+const GRAPHISME = [
   {
-    id: 'dino',
-    name: 'Dino le gentil',
-    emoji: '🦕',
-    level: 'Facile',
-    color: '#2a9d8f',
-    encouragement: "Tu as dessiné un superbe dinosaure ! Tes traits sont de plus en plus sûrs, c'est magnifique !",
+    id: "pluie", cat: "graphisme", name: "La pluie", emoji: "🌧️", level: "1 · Traits qui descendent",
+    color: "#4a90d9",
+    intro: "On s'échauffe avec la pluie. Regarde bien, puis trace pareil sur ta feuille.",
+    praise: "De jolies gouttes de pluie ! Ton geste descend bien, c'est parfait pour tenir ton crayon.",
     steps: [
-      {
-        text: "Descends la grande ligne du dos",
-        hint: "Pars du point vert, descends doucement vers le bas.",
-        path: "M 60 40 Q 55 90 60 130",
-        start: [60, 40], end: [60, 130],
-        preview: '<path d="M 60 40 Q 55 90 60 130" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="40" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Fais la boucle de la tête",
-        hint: "Un petit rond tout en haut, comme une boucle.",
-        path: "M 60 40 Q 40 15 62 12 Q 85 12 82 32 Q 80 44 60 40",
-        start: [60, 40], end: [60, 40],
-        preview: '<path d="M 60 40 Q 40 15 62 12 Q 85 12 82 32 Q 80 44 60 40" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="40" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Trace le grand ventre rond",
-        hint: "Une grosse courbe qui part du bas du cou et revient.",
-        path: "M 60 130 Q 30 135 32 160 Q 35 185 95 182 Q 140 180 138 150 Q 136 128 100 128",
-        start: [60, 130], end: [100, 128],
-        preview: '<path d="M 60 130 Q 30 135 32 160 Q 35 185 95 182 Q 140 180 138 150 Q 136 128 100 128" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="130" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Ajoute la queue qui se balance",
-        hint: "Une longue courbe qui part vers la droite.",
-        path: "M 138 150 Q 170 145 182 120",
-        start: [138, 150], end: [182, 120],
-        preview: '<path d="M 138 150 Q 170 145 182 120" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="138" cy="150" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Dessine les deux pattes",
-        hint: "Deux traits qui descendent, comme deux champignons.",
-        path: "M 55 182 L 55 192 M 55 192 L 45 192 M 55 192 L 65 192 M 110 180 L 110 192 M 110 192 L 100 192 M 110 192 L 120 192",
-        start: [55, 182], end: [110, 192],
-        preview: '<path d="M 55 182 L 55 192 M 55 192 L 45 192 M 55 192 L 65 192 M 110 180 L 110 192 M 110 192 L 100 192 M 110 192 L 120 192" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="55" cy="182" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Un œil qui sourit et des dos piquants !",
-        hint: "Un petit rond pour l'œil, des petites vagues sur le dos.",
-        path: "M 70 24 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 62 12 L 66 4 L 70 12 M 74 13 L 79 6 L 82 15",
-        start: [70, 24], end: [82, 15],
-        preview: '<path d="M 70 24 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 62 12 L 66 4 L 70 12 M 74 13 L 79 6 L 82 15" stroke="#2a9d8f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="24" r="7" fill="#06d6a0"/>'
-      }
+      { text: "Une ligne qui descend", audio: "Trace une grande ligne qui descend, du haut vers le bas.", path: "M60 45 L60 155", start: [60, 45] },
+      { text: "Encore une goutte", audio: "Encore une ligne qui descend, à côté de la première.", path: "M100 45 L100 155", start: [100, 45] },
+      { text: "La dernière goutte", audio: "Et une dernière ligne qui descend. Bravo !", path: "M140 45 L140 155", start: [140, 45] }
     ]
   },
   {
-    id: 'croc',
-    name: 'Croc le crocodile',
-    emoji: '🐊',
-    level: 'Facile',
-    color: '#6ab04c',
-    encouragement: "Quelle longue gueule de crocodile ! Tu tiens ton crayon de mieux en mieux, continue comme ça !",
+    id: "etageres", cat: "graphisme", name: "Les étagères", emoji: "📚", level: "2 · Traits couchés",
+    color: "#e76f51",
+    intro: "Maintenant des lignes couchées, comme des étagères. À toi de jouer !",
+    praise: "Tes étagères sont bien droites ! Tu guides ton crayon de mieux en mieux.",
     steps: [
-      {
-        text: "Trace la longue ligne du dessus",
-        hint: "Une grande ligne qui va de gauche à droite, tout doucement.",
-        path: "M 25 90 Q 100 75 175 90",
-        start: [25, 90], end: [175, 90],
-        preview: '<path d="M 25 90 Q 100 75 175 90" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="25" cy="90" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Revient en dessous pour la gueule",
-        hint: "Une deuxième ligne en dessous, pour fermer la bouche.",
-        path: "M 175 90 Q 178 108 160 110 L 45 112 Q 25 110 25 90",
-        start: [175, 90], end: [25, 90],
-        preview: '<path d="M 175 90 Q 178 108 160 110 L 45 112 Q 25 110 25 90" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="175" cy="90" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Fais le gros dos rond",
-        hint: "Une belle courbe qui monte et qui descend.",
-        path: "M 60 112 Q 55 140 75 148 Q 120 158 150 140 Q 165 128 160 110",
-        start: [60, 112], end: [160, 110],
-        preview: '<path d="M 60 112 Q 55 140 75 148 Q 120 158 150 140 Q 165 128 160 110" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="112" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Ajoute les piquants sur le dos",
-        hint: "Des petits triangles, comme une couronne.",
-        path: "M 75 145 L 82 132 L 90 148 M 100 152 L 108 138 L 116 152 M 126 150 L 134 137 L 141 146",
-        start: [75, 145], end: [141, 146],
-        preview: '<path d="M 75 145 L 82 132 L 90 148 M 100 152 L 108 138 L 116 152 M 126 150 L 134 137 L 141 146" stroke="#6ab04c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="75" cy="145" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Dessine les quatre petites pattes",
-        hint: "Quatre petits traits qui descendent.",
-        path: "M 70 150 L 68 168 M 68 168 L 58 168 M 68 168 L 78 168 M 140 140 L 142 160 M 142 160 L 132 160 M 142 160 L 152 160",
-        start: [70, 150], end: [142, 160],
-        preview: '<path d="M 70 150 L 68 168 M 68 168 L 58 168 M 68 168 L 78 168 M 140 140 L 142 160 M 142 160 L 132 160 M 142 160 L 152 160" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="150" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Un œil, des dents et la queue !",
-        hint: "Un rond pour l'œil, des zigzags pour les dents, une queue pointue.",
-        path: "M 150 82 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 M 60 112 L 66 120 L 72 112 L 78 120 L 84 112 M 160 110 Q 180 118 188 100",
-        start: [150, 82], end: [188, 100],
-        preview: '<path d="M 150 82 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 M 60 112 L 66 120 L 72 112 L 78 120 L 84 112 M 160 110 Q 180 118 188 100" stroke="#6ab04c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="150" cy="82" r="7" fill="#06d6a0"/>'
-      }
+      { text: "Une ligne couchée", audio: "Trace une ligne couchée, qui va d'un côté à l'autre.", path: "M40 60 L160 60", start: [40, 60] },
+      { text: "Deuxième étagère", audio: "Une deuxième ligne couchée, en dessous.", path: "M40 105 L160 105", start: [40, 105] },
+      { text: "Troisième étagère", audio: "Et une troisième pour finir. Super !", path: "M40 150 L160 150", start: [40, 150] }
     ]
   },
   {
-    id: 'monstre',
-    name: 'Momo le monstre',
-    emoji: '👾',
-    level: 'Un peu plus difficile',
-    color: '#9b5de5',
-    encouragement: "Momo est trop content de ton dessin ! Tes ronds et tes courbes sont super bien réussis !",
+    id: "vagues", cat: "graphisme", name: "Les vagues", emoji: "🌊", level: "3 · Ça ondule",
+    color: "#2a9d8f",
+    intro: "Regarde la mer et ses vagues. Fais onduler ton crayon comme les vagues !",
+    praise: "De belles vagues qui ondulent ! Ton poignet est de plus en plus souple.",
     steps: [
-      {
-        text: "Fais un grand rond pour le corps",
-        hint: "Pars du point vert et tourne tout autour pour fermer le rond.",
-        path: "M 100 45 A 55 55 0 1 1 99 45",
-        start: [100, 45], end: [100, 45],
-        preview: '<path d="M 100 45 A 55 55 0 1 1 99 45" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="45" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Deux cornes pointues",
-        hint: "Deux petits triangles sur la tête, comme des chapeaux.",
-        path: "M 65 60 L 55 30 L 82 48 M 135 60 L 145 30 L 118 48",
-        start: [65, 60], end: [118, 48],
-        preview: '<path d="M 65 60 L 55 30 L 82 48 M 135 60 L 145 30 L 118 48" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="65" cy="60" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Les deux grands yeux ronds",
-        hint: "Deux ronds, un de chaque côté.",
-        path: "M 78 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0 M 122 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0",
-        start: [78, 90], end: [122, 90],
-        preview: '<path d="M 78 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0 M 122 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0" stroke="#9b5de5" stroke-width="5" fill="none"/><circle cx="78" cy="90" r="7" fill="#06d6a0"/><circle cx="78" cy="90" r="3" fill="#264653"/><circle cx="122" cy="90" r="3" fill="#264653"/>'
-      },
-      {
-        text: "Un grand sourire",
-        hint: "Une courbe qui monte aux deux bouts, comme un bateau.",
-        path: "M 70 125 Q 100 155 130 125",
-        start: [70, 125], end: [130, 125],
-        preview: '<path d="M 70 125 Q 100 155 130 125" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="125" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Les bras qui font coucou",
-        hint: "Deux courbes qui montent sur les côtés.",
-        path: "M 48 105 Q 25 95 22 70 M 152 105 Q 175 95 178 70",
-        start: [48, 105], end: [178, 70],
-        preview: '<path d="M 48 105 Q 25 95 22 70 M 152 105 Q 175 95 178 70" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="48" cy="105" r="7" fill="#06d6a0"/><circle cx="22" cy="70" r="5" fill="#9b5de5"/><circle cx="178" cy="70" r="5" fill="#9b5de5"/>'
-      },
-      {
-        text: "Les deux pieds et les taches !",
-        hint: "Deux petits ronds en bas, et des points partout.",
-        path: "M 75 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 125 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 90 65 h 0.1 M 115 70 h 0.1 M 100 105 h 0.1 M 85 140 h 0.1 M 120 138 h 0.1",
-        start: [75, 158], end: [120, 138],
-        preview: '<path d="M 75 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 125 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0" stroke="#9b5de5" stroke-width="5" fill="none"/><g fill="#9b5de5"><circle cx="90" cy="65" r="3.5"/><circle cx="115" cy="70" r="3.5"/><circle cx="100" cy="105" r="3.5"/><circle cx="85" cy="140" r="3.5"/><circle cx="120" cy="138" r="3.5"/></g><circle cx="75" cy="158" r="7" fill="#06d6a0"/>'
-      }
+      { text: "Une vague qui ondule", audio: "Fais une vague : ça monte, ça descend, ça monte, ça descend.", path: "M30 70 Q45 45 60 70 T90 70 T120 70 T150 70 T180 70", start: [30, 70] },
+      { text: "Une deuxième vague", audio: "Une deuxième vague, plus bas. Doucement.", path: "M30 135 Q45 110 60 135 T90 135 T120 135 T150 135 T180 135", start: [30, 135] }
     ]
   },
   {
-    id: 'dino-volant',
-    name: 'Ptéro le ptérodactyle',
-    emoji: '🦅',
-    level: 'Un peu plus difficile',
-    color: '#f15bb5',
-    encouragement: "Ptéro vole grâce à toi ! Tes ailes sont magnifiques, ton graphisme progresse à vue d'œil !",
+    id: "bulles", cat: "graphisme", name: "Les bulles", emoji: "🫧", level: "4 · Des ronds",
+    color: "#9b5de5",
+    intro: "Des bulles de savon ! Fais des ronds bien fermés avec ton crayon.",
+    praise: "Tes bulles sont bien rondes ! Les ronds, c'est la base de tous les dessins.",
     steps: [
-      {
-        text: "Trace le corps, une grande courbe",
-        hint: "Pars du point vert, fais une vague douce.",
-        path: "M 70 110 Q 100 95 130 110",
-        start: [70, 110], end: [130, 110],
-        preview: '<path d="M 70 110 Q 100 95 130 110" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="110" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "La tête avec son long bec",
-        hint: "Un rond puis un triangle pointu vers la droite.",
-        path: "M 130 110 Q 128 88 145 85 Q 162 84 160 95 L 185 100 L 160 104 Q 158 112 130 110",
-        start: [130, 110], end: [130, 110],
-        preview: '<path d="M 130 110 Q 128 88 145 85 Q 162 84 160 95 L 185 100 L 160 104 Q 158 112 130 110" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="110" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "La grande aile du haut",
-        hint: "Une immense courbe qui monte vers le ciel.",
-        path: "M 95 100 Q 80 40 30 25 Q 55 60 60 105",
-        start: [95, 100], end: [60, 105],
-        preview: '<path d="M 95 100 Q 80 40 30 25 Q 55 60 60 105" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="95" cy="100" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "La deuxième aile en bas",
-        hint: "Une autre courbe, plus petite, en dessous.",
-        path: "M 100 118 Q 90 165 45 180 Q 70 145 72 118",
-        start: [100, 118], end: [72, 118],
-        preview: '<path d="M 100 118 Q 90 165 45 180 Q 70 145 72 118" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="118" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Les pattes et la queue",
-        hint: "Deux petits traits et une queue pointue.",
-        path: "M 90 118 L 88 140 M 88 140 L 80 140 M 88 140 L 96 140 M 110 120 L 112 142 M 112 142 L 104 142 M 112 142 L 120 142 M 70 110 L 40 105 L 55 115",
-        start: [90, 118], end: [55, 115],
-        preview: '<path d="M 90 118 L 88 140 M 88 140 L 80 140 M 88 140 L 96 140 M 110 120 L 112 142 M 112 142 L 104 142 M 112 142 L 120 142 M 70 110 L 40 105 L 55 115" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="118" r="7" fill="#06d6a0"/>'
-      },
-      {
-        text: "Un œil vigilant et une crête !",
-        hint: "Un petit rond pour l'œil, un triangle sur la tête.",
-        path: "M 148 92 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 138 86 L 142 72 L 150 84",
-        start: [148, 92], end: [150, 84],
-        preview: '<path d="M 148 92 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 138 86 L 142 72 L 150 84" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="148" cy="92" r="7" fill="#06d6a0"/>'
-      }
+      { text: "Un grand rond", audio: "Fais un rond en tournant, et ferme bien la boucle.", path: circlePath(65, 70, 26), start: [39, 70] },
+      { text: "Une autre bulle", audio: "Une autre bulle, à côté. Tourne bien.", path: circlePath(135, 70, 26), start: [109, 70] },
+      { text: "La dernière bulle", audio: "Et une dernière bulle en bas. Bravo !", path: circlePath(100, 140, 26), start: [74, 140] }
+    ]
+  },
+  {
+    id: "montagnes", cat: "graphisme", name: "Les montagnes", emoji: "⛺", level: "5 · Des ponts",
+    color: "#6ab04c",
+    intro: "Des montagnes avec des ponts qui montent et qui descendent. Regarde bien !",
+    praise: "Quelle belle chaîne de montagnes ! Tes ponts sont réguliers, chapeau !",
+    steps: [
+      { text: "Des ponts qui se suivent", audio: "Fais des ponts : ça monte, ça descend, sans lever le crayon.", path: "M30 150 Q45 85 60 150 Q75 85 90 150 Q105 85 120 150 Q135 85 150 150 Q165 85 180 150", start: [30, 150] }
+    ]
+  },
+  {
+    id: "escargot", cat: "graphisme", name: "L'escargot", emoji: "🐌", level: "6 · La spirale",
+    color: "#f15bb5",
+    intro: "Le défi de l'escargot : une spirale qui tourne, qui tourne ! Doucement.",
+    praise: "Ta spirale tourne comme une vraie coquille d'escargot ! Quel contrôle !",
+    steps: [
+      { text: "Ça tourne, ça tourne…", audio: "Pars du centre et tourne, tourne encore, en t'éloignant doucement.", path: spiralPath(100, 100, 6, 72, 3), start: [106, 100] }
     ]
   }
 ];
 
-const FREE_DRAW = {
-  id: 'libre',
-  name: 'Dessin libre',
-  emoji: '🎨',
-  level: 'À toi de jouer',
-  color: '#ff8c42',
-  encouragement: "Quel beau dessin ! Tu es un vrai artiste en herbe !",
-  steps: []
-};
+const DESSINS = [
+  {
+    id: "poisson", cat: "dessin", name: "Poisson bulle", emoji: "🐟", level: "Facile",
+    color: "#ff8c42",
+    intro: "Tu vas dessiner un poisson. Regarde chaque étape, puis reproduis sur ta feuille.",
+    praise: "Ton poisson est prêt à nager ! Les ronds et les triangles, tu gères !",
+    steps: [
+      { text: "Le corps, un gros ovale", audio: "Dessine un gros ovale pour le corps du poisson.", path: ellipsePath(95, 100, 55, 38), start: [40, 100] },
+      { text: "La queue en triangle", audio: "À droite, dessine un triangle pour la queue.", path: "M148 100 L185 68 L185 132 Z", start: [148, 100] },
+      { text: "L'œil et la bouche", audio: "Un petit rond pour l'œil, et une boucle qui sourit pour la bouche.", path: circlePath(68, 88, 6) + " M58 114 Q72 126 88 114", start: [62, 88] },
+      { text: "La nageoire et les bulles", audio: "Une nageoire sur le dos, et deux petites bulles.", path: "M90 64 Q100 38 118 62 M28 48 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M18 26 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0", start: [90, 64] }
+    ]
+  },
+  {
+    id: "chat", cat: "dessin", name: "Chat minou", emoji: "🐱", level: "Facile",
+    color: "#5b8def",
+    intro: "Tu vas dessiner un chat tout doux. Étape par étape, comme à l'écran.",
+    praise: "Miaou ! Ton chat est adorable. Tes ronds et tes triangles sont très réussis.",
+    steps: [
+      { text: "La tête, un grand rond", audio: "Commence par un grand rond pour la tête.", path: circlePath(100, 75, 40), start: [60, 75] },
+      { text: "Les deux oreilles", audio: "Deux triangles pointus pour les oreilles, sur le dessus.", path: "M66 48 L58 18 L86 36 M134 48 L142 18 L114 36", start: [66, 48] },
+      { text: "Le corps assis", audio: "Descends deux courbes pour le corps, et ferme en bas.", path: "M72 106 Q55 158 75 175 L125 175 Q145 158 128 106", start: [72, 106] },
+      { text: "La queue qui frise", audio: "Une queue qui part sur le côté et qui se recourbe.", path: "M125 175 Q168 176 160 138", start: [125, 175] },
+      { text: "Le visage de minou", audio: "Deux yeux, un petit nez, et les moustaches.", path: circlePath(85, 70, 4) + circlePath(115, 70, 4) + " M95 86 L105 86 L100 93 Z M58 88 L84 92 M58 100 L84 98 M142 88 L116 92 M142 100 L116 98", start: [81, 70] }
+    ]
+  },
+  {
+    id: "mouton", cat: "dessin", name: "Mouton câlin", emoji: "🐑", level: "Moyen",
+    color: "#8d99ae",
+    intro: "Un mouton tout doux avec sa laine en nuages. À toi !",
+    praise: "Ton mouton a une laine toute bouclée ! C'est un très beau dessin.",
+    steps: [
+      { text: "La laine, un gros nuage", audio: "Fais un gros nuage tout bosselé pour la laine.", path: cloudPath(90, 105, 42, 9, 6), start: [48, 105] },
+      { text: "La tête", audio: "Un rond pour la tête, à droite du nuage.", path: circlePath(152, 76, 21), start: [131, 76] },
+      { text: "Les oreilles qui tombent", audio: "Deux petites oreilles qui tombent de chaque côté de la tête.", path: "M138 60 Q126 52 134 44 M166 60 Q178 52 170 44", start: [138, 60] },
+      { text: "Les quatre pattes", audio: "Quatre traits qui descendent pour les pattes.", path: "M62 142 L62 172 M86 148 L86 178 M112 148 L112 178 M134 138 L134 168", start: [62, 142] },
+      { text: "Son petit visage", audio: "Un œil et un sourire pour finir.", path: circlePath(158, 72, 3.5) + " M144 86 Q152 94 162 86", start: [154.5, 72] }
+    ]
+  },
+  {
+    id: "chien", cat: "dessin", name: "Chien toutou", emoji: "🐶", level: "Moyen",
+    color: "#c68b59",
+    intro: "Tu vas dessiner un chien avec de grandes oreilles. Regarde bien !",
+    praise: "Ouaf ouaf ! Ton chien est prêt à jouer. Super travail !",
+    steps: [
+      { text: "La tête", audio: "Un grand rond pour la tête du chien.", path: circlePath(100, 78, 38), start: [62, 78] },
+      { text: "Les grandes oreilles", audio: "Deux oreilles qui tombent, comme des chaussettes.", path: "M68 52 Q44 70 56 106 Q64 114 72 100 M132 52 Q156 70 144 106 Q136 114 128 100", start: [68, 52] },
+      { text: "Le museau et le nez", audio: "Un ovale pour le museau, et un petit rond pour le nez.", path: ellipsePath(100, 102, 20, 14) + circlePath(100, 94, 5), start: [80, 102] },
+      { text: "Le corps", audio: "Deux courbes pour le corps, et on ferme en bas.", path: "M76 110 Q60 158 80 172 L120 172 Q140 158 124 110", start: [76, 110] },
+      { text: "La queue, les yeux, les pattes", audio: "Une queue qui remue, deux yeux, et deux pattes.", path: "M120 172 Q152 170 148 142 M85 172 L85 186 M115 172 L115 186" + circlePath(85, 70, 4) + circlePath(115, 70, 4), start: [120, 172] }
+    ]
+  },
+  {
+    id: "dino", cat: "dessin", name: "Dino le gentil", emoji: "🦕", level: "Moyen",
+    color: "#2a9d8f",
+    intro: "Tu vas dessiner un doux dinosaure au long cou. Une étape à la fois !",
+    praise: "Tu as dessiné un superbe dinosaure ! Tes traits sont de plus en plus sûrs.",
+    steps: [
+      { text: "Le long cou", audio: "Descends une grande ligne pour le cou.", path: "M60 40 Q55 90 60 130", start: [60, 40] },
+      { text: "La petite tête", audio: "Une boucle en haut pour la tête.", path: "M60 40 Q40 15 62 12 Q85 12 82 32 Q80 44 60 40", start: [60, 40] },
+      { text: "Le grand ventre", audio: "Une grosse courbe pour le ventre, qui revient vers le cou.", path: "M60 130 Q30 135 32 160 Q35 185 95 182 Q140 180 138 150 Q136 128 100 128", start: [60, 130] },
+      { text: "La queue", audio: "Une longue courbe qui part vers la droite pour la queue.", path: "M138 150 Q170 145 182 120", start: [138, 150] },
+      { text: "Les deux pattes", audio: "Deux pattes avec des petits doigts.", path: "M55 182 L55 192 M55 192 L45 192 M55 192 L65 192 M110 180 L110 192 M110 192 L100 192 M110 192 L120 192", start: [55, 182] },
+      { text: "L'œil et les piquants", audio: "Un œil, et des petites pointes sur le dos.", path: circlePath(70, 24, 4) + " M62 12 L66 4 L70 12 M74 13 L79 6 L82 15", start: [66, 24] }
+    ]
+  },
+  {
+    id: "croc", cat: "dessin", name: "Croc le crocodile", emoji: "🐊", level: "Moyen",
+    color: "#6ab04c",
+    intro: "Un crocodile avec une très longue gueule ! À toi de jouer.",
+    praise: "Quelle longue gueule de crocodile ! Tu tiens ton crayon de mieux en mieux.",
+    steps: [
+      { text: "Le dessus de la gueule", audio: "Une grande ligne couchée pour le dessus de la gueule.", path: "M25 90 Q100 75 175 90", start: [25, 90] },
+      { text: "Le dessous de la gueule", audio: "Une deuxième ligne en dessous pour fermer la bouche.", path: "M175 90 Q178 108 160 110 L45 112 Q25 110 25 90", start: [175, 90] },
+      { text: "Le dos rond", audio: "Une belle courbe pour le dos.", path: "M60 112 Q55 140 75 148 Q120 158 150 140 Q165 128 160 110", start: [60, 112] },
+      { text: "Les piquants", audio: "Des petits triangles sur le dos, comme une couronne.", path: "M75 145 L82 132 L90 148 M100 152 L108 138 L116 152 M126 150 L134 137 L141 146", start: [75, 145] },
+      { text: "Les pattes", audio: "Quatre petites pattes avec des doigts.", path: "M70 150 L68 168 M68 168 L58 168 M68 168 L78 168 M140 140 L142 160 M142 160 L132 160 M142 160 L152 160", start: [70, 150] },
+      { text: "L'œil, les dents, la queue", audio: "Un œil, des dents en zigzag, et une queue pointue.", path: circlePath(150, 82, 5) + " M60 112 L66 120 L72 112 L78 120 L84 112 M160 110 Q180 118 188 100", start: [145, 82] }
+    ]
+  },
+  {
+    id: "momo", cat: "dessin", name: "Momo le monstre", emoji: "👾", level: "Plus difficile",
+    color: "#9b5de5",
+    intro: "Le dernier défi : Momo le monstre avec ses cornes et son grand sourire !",
+    praise: "Momo est ravi de ton dessin ! Tes ronds et tes courbes sont super réussis.",
+    steps: [
+      { text: "Le corps, un grand rond", audio: "Un très grand rond pour le corps. Tourne bien.", path: "M100 45 A55 55 0 1 1 99 45", start: [100, 45] },
+      { text: "Les deux cornes", audio: "Deux cornes pointues sur la tête.", path: "M65 60 L55 30 L82 48 M135 60 L145 30 L118 48", start: [65, 60] },
+      { text: "Les deux yeux", audio: "Deux grands ronds pour les yeux.", path: circlePath(78, 90, 12) + circlePath(122, 90, 12), start: [66, 90] },
+      { text: "Le grand sourire", audio: "Une courbe qui monte aux deux bouts, comme un bateau.", path: "M70 125 Q100 155 130 125", start: [70, 125] },
+      { text: "Les bras qui font coucou", audio: "Deux bras qui montent sur les côtés.", path: "M48 105 Q25 95 22 70 M152 105 Q175 95 178 70", start: [48, 105] },
+      { text: "Les pieds et les taches", audio: "Deux pieds, et des petites taches partout.", path: ellipsePath(75, 160, 10, 6) + ellipsePath(125, 160, 10, 6) + " M90 65 h0.1 M115 70 h0.1 M100 105 h0.1 M85 140 h0.1 M120 138 h0.1", start: [65, 160] }
+    ]
+  }
+];
 
-const PRAISE = ["Bravo !", "Super !", "Génial !", "Tu es un champion !", "Magnifique !", "Excellent !"];
-const STEP_PRAISE = ["Super trait !", "Très bien !", "Comme un grand !", "Tu gères !", "Beau travail !"];
-
-const COLORS = ["#264653", "#e76f51", "#2a9d8f", "#9b5de5", "#f15bb5", "#e9c46a", "#6ab04c"];
+const ALL = [...GRAPHISME, ...DESSINS];
+const PRAISE = ["Bravo !", "Super !", "Génial !", "Tu es un champion !", "Magnifique !"];
 
 /* ============================================================
    ÉTAT
    ============================================================ */
-
 const state = {
-  lefty: localStorage.getItem('pa-lefty') !== 'false',
-  thick: localStorage.getItem('pa-thick') !== 'false',
-  color: localStorage.getItem('pa-color') || '#264653',
-  stars: JSON.parse(localStorage.getItem('pa-stars') || '{}'),
-  currentChar: null,
-  currentStep: 0,
-  completedPaths: [],   // chemins validés (étapes terminées)
-  strokes: [],          // traits de l'utilisateur [{color, width, points:[[x,y],...]}]
-  drawing: false,
-  guideVisible: true,
+  sound: localStorage.getItem("pa2-sound") !== "false",
+  lefty: localStorage.getItem("pa2-lefty") !== "false",
+  mirror: localStorage.getItem("pa2-mirror") !== "false",
+  stars: JSON.parse(localStorage.getItem("pa2-stars") || "{}"),
+  ex: null, step: 0, completed: [], showAll: false,
 };
-
-/* ============================================================
-   UTILITAIRES
-   ============================================================ */
-
-const $ = sel => document.querySelector(sel);
-
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $('#' + id).classList.add('active');
-}
-
 function saveSettings() {
-  localStorage.setItem('pa-lefty', state.lefty);
-  localStorage.setItem('pa-thick', state.thick);
-  localStorage.setItem('pa-color', state.color);
-  localStorage.setItem('pa-stars', JSON.stringify(state.stars));
+  localStorage.setItem("pa2-sound", state.sound);
+  localStorage.setItem("pa2-lefty", state.lefty);
+  localStorage.setItem("pa2-mirror", state.mirror);
+  localStorage.setItem("pa2-stars", JSON.stringify(state.stars));
+}
+const $ = s => document.querySelector(s);
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $("#" + id).classList.add("active");
 }
 
 /* ============================================================
-   CANVAS : guide (modèle) et dessin (utilisateur)
+   VOIX (synthèse vocale française)
    ============================================================ */
+let voices = [];
+function loadVoices() { try { voices = window.speechSynthesis.getVoices(); } catch (e) {} }
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text) {
+  if (!state.sound || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-FR"; u.rate = 0.95; u.pitch = 1.1;
+    const v = voices.find(v => v.lang && v.lang.indexOf("fr") === 0);
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
 
-const guideCanvas = $('#guide-canvas');
-const drawCanvas = $('#draw-canvas');
-const gctx = guideCanvas.getContext('2d');
-const dctx = drawCanvas.getContext('2d');
+/* ============================================================
+   MOTEUR DE DÉMONSTRATION ANIMÉE
+   ============================================================ */
+const canvas = $("#demo-canvas");
+const ctx = canvas.getContext("2d");
+let size = { w: 0, h: 0 };
+const anim = { pts: [], idx: 0, playing: false, raf: null, lastT: 0, speed: 0.05, ended: false };
+let stepTimer = null;
 
-function setupCanvas(canvas) {
+function resizeStage() {
+  if (!$("#screen-play").classList.contains("active")) return;
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
-  const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { width: rect.width, height: rect.height };
+  size = { w: rect.width, h: rect.height };
 }
-
-let canvasSize = { width: 0, height: 0 };
-
-function resizeCanvases() {
-  if (!$('#screen-draw').classList.contains('active')) return;
-  canvasSize = setupCanvas(guideCanvas);
-  setupCanvas(drawCanvas);
-  redrawGuide();
-  redrawDrawing();
+function toCanvas(x, y) {
+  const scale = Math.min(size.w, size.h) / 200;
+  const ox = (size.w - 200 * scale) / 2, oy = (size.h - 200 * scale) / 2;
+  let px = ox + x * scale, py = oy + y * scale;
+  if (state.mirror) px = size.w - px;
+  return [px, py];
 }
-
-// Convertit un point SVG (viewBox 200x200) en coordonnées canvas
-function svgToCanvas(x, y) {
-  const scale = Math.min(canvasSize.width, canvasSize.height) / 200;
-  const ox = (canvasSize.width - 200 * scale) / 2;
-  const oy = (canvasSize.height - 200 * scale) / 2;
-  return [ox + x * scale, oy + y * scale];
-}
-
-// Échantillonne un path SVG en points via un path temporaire
-function samplePath(d, step = 3) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 200 200');
-  svg.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden';
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', d);
+function samplePath(d, stepLen) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 200 200");
+  svg.style.cssText = "position:absolute;width:0;height:0;visibility:hidden";
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", d);
   svg.appendChild(path);
   document.body.appendChild(svg);
   const len = path.getTotalLength();
   const pts = [];
-  for (let l = 0; l <= len; l += step) {
+  for (let l = 0; l <= len; l += stepLen || 2.5) {
     const p = path.getPointAtLength(l);
     pts.push([p.x, p.y]);
   }
   document.body.removeChild(svg);
   return pts;
 }
-
-function drawSmoothPath(ctx, pts, style) {
-  if (pts.length < 2) return;
+function strokePts(pts, upTo, style) {
+  if (pts.length < 2 || upTo <= 0) return;
   ctx.save();
   Object.assign(ctx, style);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(...pts[0]);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(...pts[i]);
+  ctx.moveTo(...toCanvas(pts[0][0], pts[0][1]));
+  const n = Math.min(Math.floor(upTo), pts.length - 1);
+  for (let i = 1; i <= n; i++) ctx.lineTo(...toCanvas(pts[i][0], pts[i][1]));
   ctx.stroke();
   ctx.restore();
 }
 
-/* ---------- Guide (modèle à tracer) ---------- */
+function drawDemo(t) {
+  ctx.clearRect(0, 0, size.w, size.h);
+  const ex = state.ex;
+  if (!ex) return;
+  const color = ex.color;
 
-function redrawGuide() {
-  gctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
-  if (!state.guideVisible || !state.currentChar) return;
-
-  const char = state.currentChar;
-
-  // Étapes terminées : affichées en couleur atténuée
-  state.completedPaths.forEach(d => {
-    const pts = samplePath(d).map(([x, y]) => svgToCanvas(x, y));
-    drawSmoothPath(gctx, pts, { strokeStyle: char.color + '55', lineWidth: state.thick ? 7 : 5 });
+  if (state.showAll) {
+    ex.steps.forEach(s => {
+      strokePts(samplePath(s.path), 1e9, { strokeStyle: color, lineWidth: 5 });
+    });
+    return;
+  }
+  // Étapes validées : en filigrane coloré
+  state.completed.forEach(d => {
+    strokePts(samplePath(d), 1e9, { strokeStyle: color + "40", lineWidth: 5 });
   });
+  const st = ex.steps[state.step];
+  if (!st) return;
 
-  // Étape courante : pointillés + point de départ pulsant + flèche de direction
-  const step = char.steps[state.currentStep];
-  if (step) {
-    const pts = samplePath(step.path).map(([x, y]) => svgToCanvas(x, y));
-    gctx.save();
-    gctx.setLineDash([2, 12]);
-    drawSmoothPath(gctx, pts, { strokeStyle: char.color, lineWidth: state.thick ? 6 : 4 });
-    gctx.restore();
+  // Tracé restant : pointillés très légers
+  const full = anim.pts.length ? anim.pts : samplePath(st.path);
+  ctx.save();
+  ctx.setLineDash([2, 10]);
+  strokePts(full, 1e9, { strokeStyle: color + "26", lineWidth: 3 });
+  ctx.restore();
 
-    // Point de départ
-    const [sx, sy] = svgToCanvas(...step.start);
-    const t = (Date.now() % 1200) / 1200;
-    const r = 8 + Math.sin(t * Math.PI * 2) * 3;
-    gctx.beginPath();
-    gctx.arc(sx, sy, r + 4, 0, Math.PI * 2);
-    gctx.fillStyle = 'rgba(6, 214, 160, 0.25)';
-    gctx.fill();
-    gctx.beginPath();
-    gctx.arc(sx, sy, 8, 0, Math.PI * 2);
-    gctx.fillStyle = '#06d6a0';
-    gctx.fill();
-    gctx.lineWidth = 3;
-    gctx.strokeStyle = 'white';
-    gctx.stroke();
+  // Portion déjà démontrée
+  strokePts(full, anim.idx, { strokeStyle: color, lineWidth: 6 });
 
-    // Flèche de direction (milieu du tracé)
-    if (pts.length > 6) {
-      const mid = Math.floor(pts.length / 2);
-      const [ax, ay] = pts[mid];
-      const [bx, by] = pts[mid + 2] || pts[mid + 1];
-      const angle = Math.atan2(by - ay, bx - ax);
-      gctx.save();
-      gctx.translate(ax, ay);
-      gctx.rotate(angle);
-      gctx.beginPath();
-      gctx.moveTo(10, 0); gctx.lineTo(-6, -7); gctx.lineTo(-6, 7);
-      gctx.closePath();
-      gctx.fillStyle = char.color;
-      gctx.fill();
-      gctx.restore();
+  // Point de départ pulsant (tant que la démo n'a pas dépassé le départ)
+  if (anim.idx < 4) {
+    const [sx, sy] = toCanvas(st.start[0], st.start[1]);
+    const r = 8 + Math.sin(t / 180) * 3;
+    ctx.beginPath(); ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(6,214,160,0.25)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#06d6a0"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "white"; ctx.stroke();
+  }
+
+  // Le crayon animé + flèche de direction
+  if (anim.pts.length && anim.idx > 0 && anim.idx < anim.pts.length) {
+    const i = Math.min(Math.floor(anim.idx), anim.pts.length - 1);
+    const p = anim.pts[i];
+    const q = anim.pts[Math.min(i + 2, anim.pts.length - 1)];
+    const [px, py] = toCanvas(p[0], p[1]);
+    const [qx, qy] = toCanvas(q[0], q[1]);
+    const angle = Math.atan2(qy - py, qx - px);
+    // flèche de direction devant le crayon
+    ctx.save();
+    ctx.translate(px, py); ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(26, 0); ctx.lineTo(14, -7); ctx.lineTo(14, 7);
+    ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+    // crayon
+    ctx.save();
+    ctx.font = "34px serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✏️", px, py - 14);
+    ctx.restore();
+  }
+}
+
+function loop(t) {
+  if (!$("#screen-play").classList.contains("active")) return;
+  const dt = Math.min(t - anim.lastT, 50);
+  anim.lastT = t;
+  if (anim.playing) {
+    anim.idx += dt * anim.speed;
+    if (anim.idx >= anim.pts.length - 1) {
+      anim.idx = anim.pts.length - 1;
+      anim.playing = false;
+      anim.ended = true;
+      $("#btn-playpause").textContent = "▶️";
+      speak("À toi !");
     }
   }
+  drawDemo(t);
+  anim.raf = requestAnimationFrame(loop);
 }
 
-/* ---------- Dessin de l'utilisateur ---------- */
+function prepareStep(withIntro) {
+  const ex = state.ex, st = ex.steps[state.step];
+  clearTimeout(stepTimer);
+  $("#step-label").textContent = "Étape " + (state.step + 1) + " / " + ex.steps.length;
+  $("#step-text").textContent = st.text;
+  renderDots();
+  anim.pts = samplePath(st.path);
+  anim.idx = 0;
+  anim.ended = false;
+  anim.speed = anim.pts.length / Math.min(6000, Math.max(2200, anim.pts.length * 14));
+  $("#btn-playpause").textContent = "⏸️";
+  speak((withIntro ? ex.intro + " " : "") + st.audio);
+  stepTimer = setTimeout(() => { anim.playing = true; anim.lastT = performance.now(); }, 900);
+}
 
-function redrawDrawing() {
-  dctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
-  state.strokes.forEach(s => {
-    const pts = s.points.map(([x, y]) => svgToCanvas(x, y));
-    drawSmoothPath(dctx, pts, { strokeStyle: s.color, lineWidth: s.width });
+function renderDots() {
+  const ind = $("#steps-indicator");
+  ind.innerHTML = "";
+  state.ex.steps.forEach((_, i) => {
+    const d = document.createElement("div");
+    d.className = "step-dot" + (i < state.step ? " done" : i === state.step ? " current" : "");
+    ind.appendChild(d);
   });
 }
-
-/* ---------- Saisie tactile / souris ---------- */
-
-function canvasPoint(e) {
-  const rect = drawCanvas.getBoundingClientRect();
-  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-  // Conversion inverse canvas -> SVG
-  const scale = Math.min(canvasSize.width, canvasSize.height) / 200;
-  const ox = (canvasSize.width - 200 * scale) / 2;
-  const oy = (canvasSize.height - 200 * scale) / 2;
-  return [(x - ox) / scale, (y - oy) / scale];
-}
-
-function startStroke(e) {
-  e.preventDefault();
-  state.drawing = true;
-  state.strokes.push({
-    color: state.color,
-    width: state.thick ? 7 : 4,
-    points: [canvasPoint(e)]
-  });
-  redrawDrawing();
-}
-
-function moveStroke(e) {
-  if (!state.drawing) return;
-  e.preventDefault();
-  const stroke = state.strokes[state.strokes.length - 1];
-  stroke.points.push(canvasPoint(e));
-  redrawDrawing();
-}
-
-function endStroke() { state.drawing = false; }
-
-drawCanvas.addEventListener('mousedown', startStroke);
-drawCanvas.addEventListener('mousemove', moveStroke);
-window.addEventListener('mouseup', endStroke);
-drawCanvas.addEventListener('touchstart', startStroke, { passive: false });
-drawCanvas.addEventListener('touchmove', moveStroke, { passive: false });
-drawCanvas.addEventListener('touchend', endStroke);
-drawCanvas.addEventListener('touchcancel', endStroke);
 
 /* ============================================================
-   ÉCRAN D'ACCUEIL
+   NAVIGATION
    ============================================================ */
-
-function charPreviewSVG(char) {
-  // Dessin complet en miniature pour la carte d'accueil
-  const paths = char.steps.map(s =>
-    `<path d="${s.path}" stroke="${char.color}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-  ).join('');
-  return `<svg viewBox="0 0 200 200">${paths}</svg>`;
+function previewSVG(ex) {
+  const paths = ex.steps.map(s =>
+    '<path d="' + s.path + '" stroke="' + ex.color + '" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  ).join("");
+  return '<svg viewBox="0 0 200 200">' + paths + "</svg>";
 }
-
 function renderHome() {
-  const grid = $('#char-grid');
-  grid.innerHTML = '';
-  CHARACTERS.forEach(char => {
-    const earned = state.stars[char.id] || 0;
-    const card = document.createElement('div');
-    card.className = 'char-card';
-    card.innerHTML = `
-      ${charPreviewSVG(char)}
-      <div class="name">${char.emoji} ${char.name}</div>
-      <div class="level">${char.level} · ${char.steps.length} étapes</div>
-      <div class="stars-earned">${'⭐'.repeat(earned)}${'☆'.repeat(Math.max(0, 3 - earned))}</div>
-    `;
-    card.addEventListener('click', () => startCharacter(char));
-    grid.appendChild(card);
+  [["#grid-graphisme", GRAPHISME], ["#grid-dessin", DESSINS]].forEach(([sel, list]) => {
+    const grid = $(sel);
+    grid.innerHTML = "";
+    list.forEach(ex => {
+      const earned = state.stars[ex.id] || 0;
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = previewSVG(ex) +
+        '<div class="name">' + ex.emoji + " " + ex.name + "</div>" +
+        '<div class="level">' + ex.level + " · " + ex.steps.length + " étape" + (ex.steps.length > 1 ? "s" : "") + "</div>" +
+        '<div class="stars-earned">' + "⭐".repeat(earned) + "☆".repeat(Math.max(0, 3 - earned)) + "</div>";
+      card.addEventListener("click", () => openExercise(ex));
+      grid.appendChild(card);
+    });
   });
 }
 
-/* ============================================================
-   DÉROULEMENT D'UNE SESSION DE DESSIN
-   ============================================================ */
-
-function startCharacter(char) {
-  state.currentChar = char;
-  state.currentStep = 0;
-  state.completedPaths = [];
-  state.strokes = [];
-  state.guideVisible = true;
-
-  $('#draw-title').innerHTML = `${charPreviewSVG(char).replace('<svg', '<svg style="width:36px;height:36px;"')} ${char.name}`;
-  renderStepsIndicator();
-  renderStep();
-  showScreen('screen-draw');
-  $('#draw-main').classList.toggle('lefty', state.lefty);
-  requestAnimationFrame(() => { resizeCanvases(); animateGuide(); });
-}
-
-function renderStepsIndicator() {
-  const ind = $('#steps-indicator');
-  ind.innerHTML = '';
-  state.currentChar.steps.forEach((_, i) => {
-    const dot = document.createElement('div');
-    dot.className = 'step-dot' +
-      (i < state.currentStep ? ' done' : i === state.currentStep ? ' current' : '');
-    ind.appendChild(dot);
+function openExercise(ex) {
+  state.ex = ex; state.step = 0; state.completed = []; state.showAll = false;
+  $("#play-title").innerHTML = previewSVG(ex).replace("<svg", '<svg style="width:38px;height:38px;"') + " " + ex.name;
+  $("#btn-model").style.opacity = "1";
+  $("#play-main").classList.toggle("lefty", state.lefty);
+  $("#btn-mirror").style.opacity = state.mirror ? "1" : "0.45";
+  showScreen("screen-play");
+  requestAnimationFrame(() => {
+    resizeStage();
+    cancelAnimationFrame(anim.raf);
+    anim.lastT = performance.now();
+    anim.raf = requestAnimationFrame(loop);
+    prepareStep(true);
   });
 }
 
-function renderStep() {
-  const char = state.currentChar;
-  const step = char.steps[state.currentStep];
-  if (!step) return;
-  $('#step-label').textContent = `Étape ${state.currentStep + 1} / ${char.steps.length}`;
-  $('#step-text').textContent = step.text;
-  $('#step-hint').textContent = step.hint;
-  $('#step-preview').innerHTML = step.preview;
-  $('#btn-next-step').textContent =
-    state.currentStep === char.steps.length - 1 ? "🏁 J'ai terminé !" : "J'ai fini ! →";
-  renderStepsIndicator();
-  redrawGuide();
-}
-
-let guideAnim = null;
-function animateGuide() {
-  cancelAnimationFrame(guideAnim);
-  const loop = () => {
-    if (!$('#screen-draw').classList.contains('active')) return;
-    redrawGuide();
-    guideAnim = requestAnimationFrame(loop);
-  };
-  guideAnim = requestAnimationFrame(loop);
-}
-
-function nextStep() {
-  const char = state.currentChar;
-  const step = char.steps[state.currentStep];
-  state.completedPaths.push(step.path);
-
-  if (state.currentStep < char.steps.length - 1) {
-    state.currentStep++;
-    renderStep();
-    toastStepPraise();
+function markDone() {
+  const ex = state.ex;
+  clearTimeout(stepTimer);
+  anim.playing = false;
+  state.completed.push(ex.steps[state.step].path);
+  if (state.step < ex.steps.length - 1) {
+    state.step++;
+    prepareStep(false);
   } else {
-    finishCharacter();
+    finishExercise();
   }
 }
 
-function toastStepPraise() {
-  const el = $('#step-text');
-  const original = el.textContent;
-  el.textContent = STEP_PRAISE[Math.floor(Math.random() * STEP_PRAISE.length)] + ' ⭐';
-  el.style.color = 'var(--success)';
-  setTimeout(() => { el.style.color = ''; }, 900);
-}
-
-function finishCharacter() {
-  cancelAnimationFrame(guideAnim);
-  const char = state.currentChar;
-  const earned = Math.max(state.stars[char.id] || 0, 3);
-  state.stars[char.id] = earned;
+function finishExercise() {
+  const ex = state.ex;
+  cancelAnimationFrame(anim.raf);
+  clearTimeout(stepTimer);
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  state.stars[ex.id] = Math.max(state.stars[ex.id] || 0, 3);
   saveSettings();
-
-  $('#success-stars').textContent = '⭐⭐⭐';
-  $('#success-title').textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-  $('#success-msg').textContent = char.encouragement;
-
-  // Re dessine l'œuvre complète (guide + traits utilisateur)
-  const sc = $('#success-canvas');
-  const sctx = sc.getContext('2d');
+  $("#success-title").textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  $("#success-msg").textContent = ex.praise;
+  const sc = $("#success-canvas"), sctx = sc.getContext("2d");
   sctx.clearRect(0, 0, sc.width, sc.height);
-  const scale = sc.width / 200;
   sctx.save();
-  sctx.scale(scale, scale);
-  // modèle en couleur
-  state.completedPaths.forEach(d => {
-    const pts = samplePath(d);
-    drawSmoothPath(sctx, pts, { strokeStyle: char.color + '40', lineWidth: 6 });
-  });
-  // traits de l'utilisateur par-dessus
-  state.strokes.forEach(s => {
-    drawSmoothPath(sctx, s.points, { strokeStyle: s.color, lineWidth: s.width });
+  sctx.scale(sc.width / 200, sc.height / 200);
+  ex.steps.forEach(s => {
+    const pts = samplePath(s.path);
+    sctx.strokeStyle = ex.color; sctx.lineWidth = 4;
+    sctx.lineCap = "round"; sctx.lineJoin = "round";
+    sctx.beginPath();
+    pts.forEach((p, i) => i ? sctx.lineTo(p[0], p[1]) : sctx.moveTo(p[0], p[1]));
+    sctx.stroke();
   });
   sctx.restore();
-
-  showScreen('screen-success');
+  showScreen("screen-success");
+  speak(ex.praise);
   launchConfetti();
-
-  // Positionne le bouton "Suivant"
-  const idx = CHARACTERS.findIndex(c => c.id === char.id);
-  $('#btn-next-char').style.display = idx < CHARACTERS.length - 1 ? '' : 'none';
+  const list = ex.cat === "graphisme" ? GRAPHISME : DESSINS;
+  const idx = list.findIndex(e => e.id === ex.id);
+  $("#btn-next").style.display = idx < list.length - 1 ? "" : "none";
 }
 
-/* ---------- Dessin libre ---------- */
-
-function startFreeDraw() {
-  const freeChar = {
-    ...FREE_DRAW,
-    steps: [{ text: "Dessine ce que tu veux !", hint: "Laisse parler ton imagination.", path: "", start: [0, 0], end: [0, 0], preview: '' }]
-  };
-  state.currentChar = freeChar;
-  state.currentStep = 0;
-  state.completedPaths = [];
-  state.strokes = [];
-  state.guideVisible = false;
-
-  $('#draw-title').textContent = '🎨 Dessin libre';
-  $('#steps-indicator').innerHTML = '';
-  $('#step-label').textContent = 'À toi !';
-  $('#step-text').textContent = 'Dessine ce que tu veux !';
-  $('#step-hint').textContent = 'Laisse parler ton imagination.';
-  $('#step-preview').innerHTML = '<text x="100" y="115" font-size="60" text-anchor="middle">🎨</text>';
-  $('#btn-next-step').textContent = '🏁 J\'ai terminé !';
-
-  showScreen('screen-draw');
-  $('#draw-main').classList.toggle('lefty', state.lefty);
-  requestAnimationFrame(resizeCanvases);
+function goHome() {
+  cancelAnimationFrame(anim.raf);
+  clearTimeout(stepTimer);
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  renderHome();
+  showScreen("screen-home");
 }
 
 /* ============================================================
    CONFETTIS
    ============================================================ */
-
 function launchConfetti() {
-  const canvas = $('#confetti');
-  const ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  const colors = ['#ff8c42', '#2a9d8f', '#e9c46a', '#9b5de5', '#f15bb5', '#06d6a0'];
-  const parts = Array.from({ length: 120 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height - canvas.height,
-    r: 4 + Math.random() * 6,
-    c: colors[Math.floor(Math.random() * colors.length)],
-    vy: 2 + Math.random() * 3,
-    vx: -1 + Math.random() * 2,
-    rot: Math.random() * Math.PI
+  const c = $("#confetti"), cx = c.getContext("2d");
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const colors = ["#ff8c42", "#2a9d8f", "#e9c46a", "#9b5de5", "#f15bb5", "#06d6a0"];
+  const parts = Array.from({ length: 110 }, () => ({
+    x: Math.random() * c.width, y: Math.random() * c.height - c.height,
+    r: 4 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)],
+    vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2, rot: Math.random() * Math.PI
   }));
   let frames = 0;
   (function fall() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    cx.clearRect(0, 0, c.width, c.height);
     parts.forEach(p => {
       p.y += p.vy; p.x += p.vx; p.rot += 0.05;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.c;
-      ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
-      ctx.restore();
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+      cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+      cx.restore();
     });
     if (++frames < 200) requestAnimationFrame(fall);
-    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    else cx.clearRect(0, 0, c.width, c.height);
   })();
 }
 
 /* ============================================================
    ÉVÉNEMENTS
    ============================================================ */
-
-$('#btn-next-step').addEventListener('click', () => {
-  if (state.currentChar.id === 'libre') { finishFreeDraw(); return; }
-  nextStep();
+$("#btn-done").addEventListener("click", markDone);
+$("#btn-back").addEventListener("click", goHome);
+$("#btn-home").addEventListener("click", goHome);
+$("#btn-retry").addEventListener("click", () => openExercise(state.ex));
+$("#btn-next").addEventListener("click", () => {
+  const list = state.ex.cat === "graphisme" ? GRAPHISME : DESSINS;
+  const idx = list.findIndex(e => e.id === state.ex.id);
+  if (idx < list.length - 1) openExercise(list[idx + 1]);
 });
-
-function finishFreeDraw() {
-  const char = { ...FREE_DRAW };
-  state.currentChar = char;
-  state.completedPaths = [];
-  $('#success-stars').textContent = '⭐⭐⭐';
-  $('#success-title').textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-  $('#success-msg').textContent = char.encouragement;
-  const sc = $('#success-canvas');
-  const sctx = sc.getContext('2d');
-  sctx.clearRect(0, 0, sc.width, sc.height);
-  const scale = sc.width / 200;
-  sctx.save(); sctx.scale(scale, scale);
-  state.strokes.forEach(s => drawSmoothPath(sctx, s.points, { strokeStyle: s.color, lineWidth: s.width }));
-  sctx.restore();
-  $('#btn-next-char').style.display = 'none';
-  showScreen('screen-success');
-  launchConfetti();
-}
-
-$('#btn-back').addEventListener('click', () => { cancelAnimationFrame(guideAnim); renderHome(); showScreen('screen-home'); });
-$('#btn-home').addEventListener('click', () => { renderHome(); showScreen('screen-home'); });
-$('#btn-retry').addEventListener('click', () => startCharacter(state.currentChar.id === 'libre' ? CHARACTERS[0] : state.currentChar));
-$('#btn-next-char').addEventListener('click', () => {
-  const idx = CHARACTERS.findIndex(c => c.id === state.currentChar.id);
-  if (idx < CHARACTERS.length - 1) startCharacter(CHARACTERS[idx + 1]);
+$("#btn-playpause").addEventListener("click", () => {
+  if (anim.ended) { anim.idx = 0; anim.ended = false; }
+  anim.playing = !anim.playing;
+  anim.lastT = performance.now();
+  $("#btn-playpause").textContent = anim.playing ? "⏸️" : "▶️";
 });
-$('#btn-free').addEventListener('click', startFreeDraw);
-
-$('#btn-undo').addEventListener('click', () => { state.strokes.pop(); redrawDrawing(); });
-$('#btn-clear').addEventListener('click', () => { state.strokes = []; redrawDrawing(); });
-$('#btn-show-guide').addEventListener('click', () => {
-  state.guideVisible = !state.guideVisible;
-  $('#btn-show-guide').style.opacity = state.guideVisible ? '1' : '0.5';
-  redrawGuide();
+$("#btn-replay").addEventListener("click", () => prepareStep(false));
+$("#btn-listen").addEventListener("click", () => {
+  const ex = state.ex;
+  speak(ex.steps[state.step].audio);
 });
-
-$('#btn-settings').addEventListener('click', () => {
-  const p = $('#settings-panel');
-  p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+$("#btn-model").addEventListener("click", () => {
+  state.showAll = !state.showAll;
+  $("#btn-model").style.opacity = state.showAll ? "0.45" : "1";
+  if (state.showAll) { anim.playing = false; $("#btn-playpause").textContent = "▶️"; }
 });
-
-$('#toggle-lefty').addEventListener('click', e => {
+$("#btn-mirror").addEventListener("click", () => {
+  state.mirror = !state.mirror;
+  saveSettings();
+  $("#btn-mirror").style.opacity = state.mirror ? "1" : "0.45";
+});
+$("#btn-settings").addEventListener("click", () => {
+  const p = $("#settings-panel");
+  p.style.display = p.style.display === "none" ? "flex" : "none";
+});
+$("#toggle-sound").addEventListener("click", e => {
+  state.sound = !state.sound;
+  e.currentTarget.classList.toggle("on", state.sound);
+  saveSettings();
+  if (state.sound) speak("La voix est activée !");
+});
+$("#toggle-lefty").addEventListener("click", e => {
   state.lefty = !state.lefty;
-  e.currentTarget.classList.toggle('on', state.lefty);
+  state.mirror = state.lefty;
+  e.currentTarget.classList.toggle("on", state.lefty);
   saveSettings();
 });
-$('#toggle-thick').addEventListener('click', e => {
-  state.thick = !state.thick;
-  e.currentTarget.classList.toggle('on', state.thick);
-  saveSettings();
-});
-
-function renderColorDots() {
-  const wrap = $('#color-dots');
-  wrap.innerHTML = '';
-  COLORS.forEach(c => {
-    const dot = document.createElement('button');
-    dot.className = 'color-dot' + (c === state.color ? ' selected' : '');
-    dot.style.background = c;
-    dot.setAttribute('aria-label', 'Couleur ' + c);
-    dot.addEventListener('click', () => {
-      state.color = c;
-      saveSettings();
-      renderColorDots();
-    });
-    wrap.appendChild(dot);
-  });
-}
-
-window.addEventListener('resize', resizeCanvases);
+window.addEventListener("resize", resizeStage);
 
 /* ============================================================
    INITIALISATION
    ============================================================ */
-
-$('#toggle-lefty').classList.toggle('on', state.lefty);
-$('#toggle-thick').classList.toggle('on', state.thick);
-renderColorDots();
+$("#toggle-sound").classList.toggle("on", state.sound);
+$("#toggle-lefty").classList.toggle("on", state.lefty);
 renderHome();
 </script>
 </body>
