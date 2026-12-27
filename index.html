@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Les Petits Artistes — Apprendre à dessiner</title>
+<style>
+  :root {
+    --bg: #fff8f0;
+    --card: #ffffff;
+    --primary: #ff8c42;
+    --primary-dark: #e76f51;
+    --secondary: #2a9d8f;
+    --accent: #e9c46a;
+    --text: #264653;
+    --text-light: #6b7b8a;
+    --star: #ffd166;
+    --success: #06d6a0;
+    --border: #ffe8d6;
+    --shadow: 0 4px 20px rgba(38, 70, 83, 0.08);
+    --radius: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    touch-action: none;
+  }
+
+  #app { display: flex; flex-direction: column; height: 100%; }
+
+  /* ---------- Écrans ---------- */
+  .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* ---------- Accueil ---------- */
+  #screen-home { align-items: center; justify-content: center; padding: 24px; gap: 8px; overflow-y: auto; }
+
+  .logo { text-align: center; margin-bottom: 8px; }
+  .logo h1 { font-size: clamp(1.8rem, 5vw, 3rem); color: var(--primary-dark); text-shadow: 2px 2px 0 var(--accent); }
+  .logo p { color: var(--text-light); font-size: clamp(0.95rem, 2.5vw, 1.2rem); margin-top: 4px; }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 720px;
+    margin-top: 16px;
+  }
+
+  .char-card {
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .char-card:active { transform: scale(0.95); }
+  .char-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 8px 30px rgba(255, 140, 66, 0.2); }
+  .char-card svg { width: 110px; height: 110px; }
+  .char-card .name { font-size: 1.2rem; font-weight: bold; color: var(--text); }
+  .char-card .level { font-size: 0.8rem; color: var(--text-light); background: var(--bg); padding: 3px 12px; border-radius: 999px; }
+  .char-card .stars-earned { color: var(--star); font-size: 1rem; letter-spacing: 2px; min-height: 1.2em; }
+
+  .home-controls { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+
+  /* ---------- Boutons ---------- */
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 14px 28px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+    user-select: none;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-ghost { background: var(--card); color: var(--text); border: 2px solid var(--border); box-shadow: none; }
+  .btn-big { padding: 18px 36px; font-size: 1.3rem; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ---------- Écran de dessin ---------- */
+  #screen-draw { position: relative; }
+
+  .draw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .draw-header .title { font-size: 1.15rem; font-weight: bold; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+  .draw-header .title svg { width: 36px; height: 36px; }
+
+  .steps-indicator { display: flex; gap: 6px; align-items: center; }
+  .step-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--border); border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .step-dot.done { background: var(--success); }
+  .step-dot.current { background: var(--primary); transform: scale(1.3); box-shadow: 0 0 0 3px rgba(255,140,66,0.25); }
+
+  .draw-main { flex: 1; display: flex; position: relative; overflow: hidden; flex-direction: row-reverse; }
+  /* Mode gaucher : consignes à DROITE (la main gauche dessine à gauche sans les cacher).
+     HTML : canvas d'abord, panneau ensuite. row = canvas à gauche / panneau à droite. */
+  .draw-main.lefty { flex-direction: row; }
+
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    min-width: 0;
+  }
+
+  #canvas-stack {
+    position: relative;
+    width: min(92%, 560px);
+    aspect-ratio: 1;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 3px solid var(--border);
+    overflow: hidden;
+  }
+  #canvas-stack canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  #guide-canvas { pointer-events: none; }
+  #draw-canvas { touch-action: none; cursor: crosshair; }
+
+  /* Panneau d'instructions */
+  .side-panel {
+    width: min(300px, 38vw);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 4px 16px 16px;
+    justify-content: center;
+  }
+  .draw-main.lefty .side-panel { padding: 16px 16px 16px 4px; }
+
+  .instruction-card {
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .instruction-card .step-label { font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+  .instruction-card .step-text { font-size: 1.25rem; font-weight: bold; margin: 8px 0 12px; line-height: 1.35; }
+  .instruction-card .step-hint { font-size: 0.95rem; color: var(--secondary); }
+  .instruction-card svg { width: 120px; height: 120px; margin: 4px auto; display: block; }
+
+  .draw-actions { display: flex; flex-direction: column; gap: 10px; }
+  .draw-actions .row { display: flex; gap: 10px; }
+  .draw-actions .row .btn { flex: 1; justify-content: center; }
+
+  /* ---------- Écran de réussite ---------- */
+  #screen-success {
+    align-items: center; justify-content: center;
+    text-align: center; padding: 24px; gap: 16px;
+    background: linear-gradient(160deg, #fff8f0 0%, #fff0e0 100%);
+    overflow-y: auto;
+  }
+  .success-stars { font-size: 3.5rem; letter-spacing: 12px; animation: pop 0.5s ease; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .success-title { font-size: clamp(1.6rem, 5vw, 2.4rem); color: var(--primary-dark); }
+  .success-msg { font-size: 1.2rem; color: var(--text); max-width: 420px; line-height: 1.5; }
+  #success-canvas {
+    width: min(70vw, 300px); aspect-ratio: 1;
+    background: white; border-radius: var(--radius);
+    border: 3px solid var(--accent); box-shadow: var(--shadow);
+  }
+  .success-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* ---------- Confettis ---------- */
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* ---------- Réglages ---------- */
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 16px; padding: 14px 18px; gap: 12px;
+    width: 100%; max-width: 480px;
+  }
+  .settings-row label { font-size: 1rem; font-weight: bold; }
+  .settings-row .desc { font-size: 0.8rem; color: var(--text-light); font-weight: normal; }
+  .toggle {
+    width: 60px; height: 34px; border-radius: 999px;
+    background: var(--border); position: relative; cursor: pointer;
+    transition: background 0.2s; flex-shrink: 0; border: none;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 4px; left: 4px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  .toggle.on { background: var(--secondary); }
+  .toggle.on::after { transform: translateX(26px); }
+
+  .color-dots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .color-dot {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .color-dot:active { transform: scale(0.9); }
+  .color-dot.selected { outline: 3px solid var(--text); outline-offset: 2px; transform: scale(1.1); }
+
+  @media (max-width: 700px) {
+    .draw-main, .draw-main.lefty { flex-direction: column; }
+    .side-panel, .draw-main.lefty .side-panel {
+      width: 100%; flex-direction: row; align-items: center;
+      padding: 8px 12px; gap: 10px; order: 2;
+    }
+    .instruction-card { flex: 1; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; }
+    .instruction-card svg { width: 56px; height: 56px; margin: 0; flex-shrink: 0; }
+    .instruction-card .step-text { font-size: 1rem; margin: 2px 0; }
+    .instruction-card .step-hint { display: none; }
+    .instruction-card .step-label { display: none; }
+    .draw-actions { flex-direction: row; }
+    .draw-actions .row { flex: 1; }
+    .canvas-wrap { order: 1; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== ACCUEIL ========== -->
+  <section id="screen-home" class="screen active">
+    <div class="logo">
+      <h1>✏️ Les Petits Artistes</h1>
+      <p>Apprends à dessiner pas à pas, à ton rythme !</p>
+    </div>
+    <div class="char-grid" id="char-grid"></div>
+    <div class="home-controls">
+      <button class="btn btn-ghost" id="btn-settings">⚙️ Réglages</button>
+      <button class="btn btn-ghost" id="btn-free">🎨 Dessin libre</button>
+    </div>
+
+    <div id="settings-panel" style="display:none; flex-direction:column; gap:12px; align-items:center; margin-top:16px; width:100%;">
+      <div class="settings-row">
+        <div>
+          <label>Mode gaucher</label>
+          <div class="desc">Les consignes s'affichent à droite, pour ne pas être cachées par la main.</div>
+        </div>
+        <button class="toggle on" id="toggle-lefty" aria-label="Mode gaucher"></button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <label>Gros crayon</label>
+          <div class="desc">Un trait plus épais, plus facile à contrôler.</div>
+        </div>
+        <button class="toggle on" id="toggle-thick" aria-label="Gros crayon"></button>
+      </div>
+      <div class="settings-row" style="flex-direction:column; align-items:stretch;">
+        <label>Couleur du crayon</label>
+        <div class="color-dots" id="color-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== DESSIN ========== -->
+  <section id="screen-draw" class="screen">
+    <div class="draw-header">
+      <button class="btn btn-ghost" id="btn-back" style="padding:10px 18px;">←</button>
+      <div class="title" id="draw-title"></div>
+      <div class="steps-indicator" id="steps-indicator"></div>
+    </div>
+    <div class="draw-main lefty" id="draw-main">
+      <div class="canvas-wrap">
+        <div id="canvas-stack">
+          <canvas id="guide-canvas"></canvas>
+          <canvas id="draw-canvas"></canvas>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="instruction-card">
+          <svg id="step-preview" viewBox="0 0 200 200"></svg>
+          <div>
+            <div class="step-label" id="step-label"></div>
+            <div class="step-text" id="step-text"></div>
+            <div class="step-hint" id="step-hint"></div>
+          </div>
+        </div>
+        <div class="draw-actions">
+          <div class="row">
+            <button class="btn btn-ghost" id="btn-undo">↩️</button>
+            <button class="btn btn-ghost" id="btn-clear">🧽</button>
+            <button class="btn btn-ghost" id="btn-show-guide">👁️</button>
+          </div>
+          <button class="btn btn-primary btn-big" id="btn-next-step">J'ai fini ! →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RÉUSSITE ========== -->
+  <section id="screen-success" class="screen">
+    <div class="success-stars" id="success-stars">⭐⭐⭐</div>
+    <h2 class="success-title" id="success-title">Bravo !</h2>
+    <canvas id="success-canvas" width="600" height="600"></canvas>
+    <p class="success-msg" id="success-msg"></p>
+    <div class="success-actions">
+      <button class="btn btn-ghost" id="btn-retry">🔁 Refaire</button>
+      <button class="btn btn-secondary" id="btn-home">🏠 Accueil</button>
+      <button class="btn btn-primary" id="btn-next-char">Suivant →</button>
+    </div>
+  </section>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+
+/* ============================================================
+   DONNÉES : personnages et étapes progressives
+   Chaque étape = un tracé SVG (viewBox 0 0 200 200) + consignes.
+   La progression suit les compétences graphiques de l'enfant :
+   traits verticaux/horizontaux → courbes → cercles → assemblage.
+   ============================================================ */
+
+const CHARACTERS = [
+  {
+    id: 'dino',
+    name: 'Dino le gentil',
+    emoji: '🦕',
+    level: 'Facile',
+    color: '#2a9d8f',
+    encouragement: "Tu as dessiné un superbe dinosaure ! Tes traits sont de plus en plus sûrs, c'est magnifique !",
+    steps: [
+      {
+        text: "Descends la grande ligne du dos",
+        hint: "Pars du point vert, descends doucement vers le bas.",
+        path: "M 60 40 Q 55 90 60 130",
+        start: [60, 40], end: [60, 130],
+        preview: '<path d="M 60 40 Q 55 90 60 130" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="40" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Fais la boucle de la tête",
+        hint: "Un petit rond tout en haut, comme une boucle.",
+        path: "M 60 40 Q 40 15 62 12 Q 85 12 82 32 Q 80 44 60 40",
+        start: [60, 40], end: [60, 40],
+        preview: '<path d="M 60 40 Q 40 15 62 12 Q 85 12 82 32 Q 80 44 60 40" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="40" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Trace le grand ventre rond",
+        hint: "Une grosse courbe qui part du bas du cou et revient.",
+        path: "M 60 130 Q 30 135 32 160 Q 35 185 95 182 Q 140 180 138 150 Q 136 128 100 128",
+        start: [60, 130], end: [100, 128],
+        preview: '<path d="M 60 130 Q 30 135 32 160 Q 35 185 95 182 Q 140 180 138 150 Q 136 128 100 128" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="130" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Ajoute la queue qui se balance",
+        hint: "Une longue courbe qui part vers la droite.",
+        path: "M 138 150 Q 170 145 182 120",
+        start: [138, 150], end: [182, 120],
+        preview: '<path d="M 138 150 Q 170 145 182 120" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="138" cy="150" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Dessine les deux pattes",
+        hint: "Deux traits qui descendent, comme deux champignons.",
+        path: "M 55 182 L 55 192 M 55 192 L 45 192 M 55 192 L 65 192 M 110 180 L 110 192 M 110 192 L 100 192 M 110 192 L 120 192",
+        start: [55, 182], end: [110, 192],
+        preview: '<path d="M 55 182 L 55 192 M 55 192 L 45 192 M 55 192 L 65 192 M 110 180 L 110 192 M 110 192 L 100 192 M 110 192 L 120 192" stroke="#2a9d8f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="55" cy="182" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Un œil qui sourit et des dos piquants !",
+        hint: "Un petit rond pour l'œil, des petites vagues sur le dos.",
+        path: "M 70 24 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 62 12 L 66 4 L 70 12 M 74 13 L 79 6 L 82 15",
+        start: [70, 24], end: [82, 15],
+        preview: '<path d="M 70 24 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 62 12 L 66 4 L 70 12 M 74 13 L 79 6 L 82 15" stroke="#2a9d8f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="24" r="7" fill="#06d6a0"/>'
+      }
+    ]
+  },
+  {
+    id: 'croc',
+    name: 'Croc le crocodile',
+    emoji: '🐊',
+    level: 'Facile',
+    color: '#6ab04c',
+    encouragement: "Quelle longue gueule de crocodile ! Tu tiens ton crayon de mieux en mieux, continue comme ça !",
+    steps: [
+      {
+        text: "Trace la longue ligne du dessus",
+        hint: "Une grande ligne qui va de gauche à droite, tout doucement.",
+        path: "M 25 90 Q 100 75 175 90",
+        start: [25, 90], end: [175, 90],
+        preview: '<path d="M 25 90 Q 100 75 175 90" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="25" cy="90" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Revient en dessous pour la gueule",
+        hint: "Une deuxième ligne en dessous, pour fermer la bouche.",
+        path: "M 175 90 Q 178 108 160 110 L 45 112 Q 25 110 25 90",
+        start: [175, 90], end: [25, 90],
+        preview: '<path d="M 175 90 Q 178 108 160 110 L 45 112 Q 25 110 25 90" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="175" cy="90" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Fais le gros dos rond",
+        hint: "Une belle courbe qui monte et qui descend.",
+        path: "M 60 112 Q 55 140 75 148 Q 120 158 150 140 Q 165 128 160 110",
+        start: [60, 112], end: [160, 110],
+        preview: '<path d="M 60 112 Q 55 140 75 148 Q 120 158 150 140 Q 165 128 160 110" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="112" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Ajoute les piquants sur le dos",
+        hint: "Des petits triangles, comme une couronne.",
+        path: "M 75 145 L 82 132 L 90 148 M 100 152 L 108 138 L 116 152 M 126 150 L 134 137 L 141 146",
+        start: [75, 145], end: [141, 146],
+        preview: '<path d="M 75 145 L 82 132 L 90 148 M 100 152 L 108 138 L 116 152 M 126 150 L 134 137 L 141 146" stroke="#6ab04c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="75" cy="145" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Dessine les quatre petites pattes",
+        hint: "Quatre petits traits qui descendent.",
+        path: "M 70 150 L 68 168 M 68 168 L 58 168 M 68 168 L 78 168 M 140 140 L 142 160 M 142 160 L 132 160 M 142 160 L 152 160",
+        start: [70, 150], end: [142, 160],
+        preview: '<path d="M 70 150 L 68 168 M 68 168 L 58 168 M 68 168 L 78 168 M 140 140 L 142 160 M 142 160 L 132 160 M 142 160 L 152 160" stroke="#6ab04c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="150" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Un œil, des dents et la queue !",
+        hint: "Un rond pour l'œil, des zigzags pour les dents, une queue pointue.",
+        path: "M 150 82 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 M 60 112 L 66 120 L 72 112 L 78 120 L 84 112 M 160 110 Q 180 118 188 100",
+        start: [150, 82], end: [188, 100],
+        preview: '<path d="M 150 82 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 M 60 112 L 66 120 L 72 112 L 78 120 L 84 112 M 160 110 Q 180 118 188 100" stroke="#6ab04c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="150" cy="82" r="7" fill="#06d6a0"/>'
+      }
+    ]
+  },
+  {
+    id: 'monstre',
+    name: 'Momo le monstre',
+    emoji: '👾',
+    level: 'Un peu plus difficile',
+    color: '#9b5de5',
+    encouragement: "Momo est trop content de ton dessin ! Tes ronds et tes courbes sont super bien réussis !",
+    steps: [
+      {
+        text: "Fais un grand rond pour le corps",
+        hint: "Pars du point vert et tourne tout autour pour fermer le rond.",
+        path: "M 100 45 A 55 55 0 1 1 99 45",
+        start: [100, 45], end: [100, 45],
+        preview: '<path d="M 100 45 A 55 55 0 1 1 99 45" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="45" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Deux cornes pointues",
+        hint: "Deux petits triangles sur la tête, comme des chapeaux.",
+        path: "M 65 60 L 55 30 L 82 48 M 135 60 L 145 30 L 118 48",
+        start: [65, 60], end: [118, 48],
+        preview: '<path d="M 65 60 L 55 30 L 82 48 M 135 60 L 145 30 L 118 48" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="65" cy="60" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Les deux grands yeux ronds",
+        hint: "Deux ronds, un de chaque côté.",
+        path: "M 78 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0 M 122 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0",
+        start: [78, 90], end: [122, 90],
+        preview: '<path d="M 78 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0 M 122 90 m -12 0 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0" stroke="#9b5de5" stroke-width="5" fill="none"/><circle cx="78" cy="90" r="7" fill="#06d6a0"/><circle cx="78" cy="90" r="3" fill="#264653"/><circle cx="122" cy="90" r="3" fill="#264653"/>'
+      },
+      {
+        text: "Un grand sourire",
+        hint: "Une courbe qui monte aux deux bouts, comme un bateau.",
+        path: "M 70 125 Q 100 155 130 125",
+        start: [70, 125], end: [130, 125],
+        preview: '<path d="M 70 125 Q 100 155 130 125" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="125" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Les bras qui font coucou",
+        hint: "Deux courbes qui montent sur les côtés.",
+        path: "M 48 105 Q 25 95 22 70 M 152 105 Q 175 95 178 70",
+        start: [48, 105], end: [178, 70],
+        preview: '<path d="M 48 105 Q 25 95 22 70 M 152 105 Q 175 95 178 70" stroke="#9b5de5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="48" cy="105" r="7" fill="#06d6a0"/><circle cx="22" cy="70" r="5" fill="#9b5de5"/><circle cx="178" cy="70" r="5" fill="#9b5de5"/>'
+      },
+      {
+        text: "Les deux pieds et les taches !",
+        hint: "Deux petits ronds en bas, et des points partout.",
+        path: "M 75 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 125 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 90 65 h 0.1 M 115 70 h 0.1 M 100 105 h 0.1 M 85 140 h 0.1 M 120 138 h 0.1",
+        start: [75, 158], end: [120, 138],
+        preview: '<path d="M 75 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 M 125 158 m -10 0 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0" stroke="#9b5de5" stroke-width="5" fill="none"/><g fill="#9b5de5"><circle cx="90" cy="65" r="3.5"/><circle cx="115" cy="70" r="3.5"/><circle cx="100" cy="105" r="3.5"/><circle cx="85" cy="140" r="3.5"/><circle cx="120" cy="138" r="3.5"/></g><circle cx="75" cy="158" r="7" fill="#06d6a0"/>'
+      }
+    ]
+  },
+  {
+    id: 'dino-volant',
+    name: 'Ptéro le ptérodactyle',
+    emoji: '🦅',
+    level: 'Un peu plus difficile',
+    color: '#f15bb5',
+    encouragement: "Ptéro vole grâce à toi ! Tes ailes sont magnifiques, ton graphisme progresse à vue d'œil !",
+    steps: [
+      {
+        text: "Trace le corps, une grande courbe",
+        hint: "Pars du point vert, fais une vague douce.",
+        path: "M 70 110 Q 100 95 130 110",
+        start: [70, 110], end: [130, 110],
+        preview: '<path d="M 70 110 Q 100 95 130 110" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="110" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "La tête avec son long bec",
+        hint: "Un rond puis un triangle pointu vers la droite.",
+        path: "M 130 110 Q 128 88 145 85 Q 162 84 160 95 L 185 100 L 160 104 Q 158 112 130 110",
+        start: [130, 110], end: [130, 110],
+        preview: '<path d="M 130 110 Q 128 88 145 85 Q 162 84 160 95 L 185 100 L 160 104 Q 158 112 130 110" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="110" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "La grande aile du haut",
+        hint: "Une immense courbe qui monte vers le ciel.",
+        path: "M 95 100 Q 80 40 30 25 Q 55 60 60 105",
+        start: [95, 100], end: [60, 105],
+        preview: '<path d="M 95 100 Q 80 40 30 25 Q 55 60 60 105" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="95" cy="100" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "La deuxième aile en bas",
+        hint: "Une autre courbe, plus petite, en dessous.",
+        path: "M 100 118 Q 90 165 45 180 Q 70 145 72 118",
+        start: [100, 118], end: [72, 118],
+        preview: '<path d="M 100 118 Q 90 165 45 180 Q 70 145 72 118" stroke="#f15bb5" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="118" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Les pattes et la queue",
+        hint: "Deux petits traits et une queue pointue.",
+        path: "M 90 118 L 88 140 M 88 140 L 80 140 M 88 140 L 96 140 M 110 120 L 112 142 M 112 142 L 104 142 M 112 142 L 120 142 M 70 110 L 40 105 L 55 115",
+        start: [90, 118], end: [55, 115],
+        preview: '<path d="M 90 118 L 88 140 M 88 140 L 80 140 M 88 140 L 96 140 M 110 120 L 112 142 M 112 142 L 104 142 M 112 142 L 120 142 M 70 110 L 40 105 L 55 115" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="118" r="7" fill="#06d6a0"/>'
+      },
+      {
+        text: "Un œil vigilant et une crête !",
+        hint: "Un petit rond pour l'œil, un triangle sur la tête.",
+        path: "M 148 92 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 138 86 L 142 72 L 150 84",
+        start: [148, 92], end: [150, 84],
+        preview: '<path d="M 148 92 m -4 0 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 138 86 L 142 72 L 150 84" stroke="#f15bb5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="148" cy="92" r="7" fill="#06d6a0"/>'
+      }
+    ]
+  }
+];
+
+const FREE_DRAW = {
+  id: 'libre',
+  name: 'Dessin libre',
+  emoji: '🎨',
+  level: 'À toi de jouer',
+  color: '#ff8c42',
+  encouragement: "Quel beau dessin ! Tu es un vrai artiste en herbe !",
+  steps: []
+};
+
+const PRAISE = ["Bravo !", "Super !", "Génial !", "Tu es un champion !", "Magnifique !", "Excellent !"];
+const STEP_PRAISE = ["Super trait !", "Très bien !", "Comme un grand !", "Tu gères !", "Beau travail !"];
+
+const COLORS = ["#264653", "#e76f51", "#2a9d8f", "#9b5de5", "#f15bb5", "#e9c46a", "#6ab04c"];
+
+/* ============================================================
+   ÉTAT
+   ============================================================ */
+
+const state = {
+  lefty: localStorage.getItem('pa-lefty') !== 'false',
+  thick: localStorage.getItem('pa-thick') !== 'false',
+  color: localStorage.getItem('pa-color') || '#264653',
+  stars: JSON.parse(localStorage.getItem('pa-stars') || '{}'),
+  currentChar: null,
+  currentStep: 0,
+  completedPaths: [],   // chemins validés (étapes terminées)
+  strokes: [],          // traits de l'utilisateur [{color, width, points:[[x,y],...]}]
+  drawing: false,
+  guideVisible: true,
+};
+
+/* ============================================================
+   UTILITAIRES
+   ============================================================ */
+
+const $ = sel => document.querySelector(sel);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#' + id).classList.add('active');
+}
+
+function saveSettings() {
+  localStorage.setItem('pa-lefty', state.lefty);
+  localStorage.setItem('pa-thick', state.thick);
+  localStorage.setItem('pa-color', state.color);
+  localStorage.setItem('pa-stars', JSON.stringify(state.stars));
+}
+
+/* ============================================================
+   CANVAS : guide (modèle) et dessin (utilisateur)
+   ============================================================ */
+
+const guideCanvas = $('#guide-canvas');
+const drawCanvas = $('#draw-canvas');
+const gctx = guideCanvas.getContext('2d');
+const dctx = drawCanvas.getContext('2d');
+
+function setupCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { width: rect.width, height: rect.height };
+}
+
+let canvasSize = { width: 0, height: 0 };
+
+function resizeCanvases() {
+  if (!$('#screen-draw').classList.contains('active')) return;
+  canvasSize = setupCanvas(guideCanvas);
+  setupCanvas(drawCanvas);
+  redrawGuide();
+  redrawDrawing();
+}
+
+// Convertit un point SVG (viewBox 200x200) en coordonnées canvas
+function svgToCanvas(x, y) {
+  const scale = Math.min(canvasSize.width, canvasSize.height) / 200;
+  const ox = (canvasSize.width - 200 * scale) / 2;
+  const oy = (canvasSize.height - 200 * scale) / 2;
+  return [ox + x * scale, oy + y * scale];
+}
+
+// Échantillonne un path SVG en points via un path temporaire
+function samplePath(d, step = 3) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden';
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  svg.appendChild(path);
+  document.body.appendChild(svg);
+  const len = path.getTotalLength();
+  const pts = [];
+  for (let l = 0; l <= len; l += step) {
+    const p = path.getPointAtLength(l);
+    pts.push([p.x, p.y]);
+  }
+  document.body.removeChild(svg);
+  return pts;
+}
+
+function drawSmoothPath(ctx, pts, style) {
+  if (pts.length < 2) return;
+  ctx.save();
+  Object.assign(ctx, style);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(...pts[i]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- Guide (modèle à tracer) ---------- */
+
+function redrawGuide() {
+  gctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
+  if (!state.guideVisible || !state.currentChar) return;
+
+  const char = state.currentChar;
+
+  // Étapes terminées : affichées en couleur atténuée
+  state.completedPaths.forEach(d => {
+    const pts = samplePath(d).map(([x, y]) => svgToCanvas(x, y));
+    drawSmoothPath(gctx, pts, { strokeStyle: char.color + '55', lineWidth: state.thick ? 7 : 5 });
+  });
+
+  // Étape courante : pointillés + point de départ pulsant + flèche de direction
+  const step = char.steps[state.currentStep];
+  if (step) {
+    const pts = samplePath(step.path).map(([x, y]) => svgToCanvas(x, y));
+    gctx.save();
+    gctx.setLineDash([2, 12]);
+    drawSmoothPath(gctx, pts, { strokeStyle: char.color, lineWidth: state.thick ? 6 : 4 });
+    gctx.restore();
+
+    // Point de départ
+    const [sx, sy] = svgToCanvas(...step.start);
+    const t = (Date.now() % 1200) / 1200;
+    const r = 8 + Math.sin(t * Math.PI * 2) * 3;
+    gctx.beginPath();
+    gctx.arc(sx, sy, r + 4, 0, Math.PI * 2);
+    gctx.fillStyle = 'rgba(6, 214, 160, 0.25)';
+    gctx.fill();
+    gctx.beginPath();
+    gctx.arc(sx, sy, 8, 0, Math.PI * 2);
+    gctx.fillStyle = '#06d6a0';
+    gctx.fill();
+    gctx.lineWidth = 3;
+    gctx.strokeStyle = 'white';
+    gctx.stroke();
+
+    // Flèche de direction (milieu du tracé)
+    if (pts.length > 6) {
+      const mid = Math.floor(pts.length / 2);
+      const [ax, ay] = pts[mid];
+      const [bx, by] = pts[mid + 2] || pts[mid + 1];
+      const angle = Math.atan2(by - ay, bx - ax);
+      gctx.save();
+      gctx.translate(ax, ay);
+      gctx.rotate(angle);
+      gctx.beginPath();
+      gctx.moveTo(10, 0); gctx.lineTo(-6, -7); gctx.lineTo(-6, 7);
+      gctx.closePath();
+      gctx.fillStyle = char.color;
+      gctx.fill();
+      gctx.restore();
+    }
+  }
+}
+
+/* ---------- Dessin de l'utilisateur ---------- */
+
+function redrawDrawing() {
+  dctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
+  state.strokes.forEach(s => {
+    const pts = s.points.map(([x, y]) => svgToCanvas(x, y));
+    drawSmoothPath(dctx, pts, { strokeStyle: s.color, lineWidth: s.width });
+  });
+}
+
+/* ---------- Saisie tactile / souris ---------- */
+
+function canvasPoint(e) {
+  const rect = drawCanvas.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  // Conversion inverse canvas -> SVG
+  const scale = Math.min(canvasSize.width, canvasSize.height) / 200;
+  const ox = (canvasSize.width - 200 * scale) / 2;
+  const oy = (canvasSize.height - 200 * scale) / 2;
+  return [(x - ox) / scale, (y - oy) / scale];
+}
+
+function startStroke(e) {
+  e.preventDefault();
+  state.drawing = true;
+  state.strokes.push({
+    color: state.color,
+    width: state.thick ? 7 : 4,
+    points: [canvasPoint(e)]
+  });
+  redrawDrawing();
+}
+
+function moveStroke(e) {
+  if (!state.drawing) return;
+  e.preventDefault();
+  const stroke = state.strokes[state.strokes.length - 1];
+  stroke.points.push(canvasPoint(e));
+  redrawDrawing();
+}
+
+function endStroke() { state.drawing = false; }
+
+drawCanvas.addEventListener('mousedown', startStroke);
+drawCanvas.addEventListener('mousemove', moveStroke);
+window.addEventListener('mouseup', endStroke);
+drawCanvas.addEventListener('touchstart', startStroke, { passive: false });
+drawCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+drawCanvas.addEventListener('touchend', endStroke);
+drawCanvas.addEventListener('touchcancel', endStroke);
+
+/* ============================================================
+   ÉCRAN D'ACCUEIL
+   ============================================================ */
+
+function charPreviewSVG(char) {
+  // Dessin complet en miniature pour la carte d'accueil
+  const paths = char.steps.map(s =>
+    `<path d="${s.path}" stroke="${char.color}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+  ).join('');
+  return `<svg viewBox="0 0 200 200">${paths}</svg>`;
+}
+
+function renderHome() {
+  const grid = $('#char-grid');
+  grid.innerHTML = '';
+  CHARACTERS.forEach(char => {
+    const earned = state.stars[char.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    card.innerHTML = `
+      ${charPreviewSVG(char)}
+      <div class="name">${char.emoji} ${char.name}</div>
+      <div class="level">${char.level} · ${char.steps.length} étapes</div>
+      <div class="stars-earned">${'⭐'.repeat(earned)}${'☆'.repeat(Math.max(0, 3 - earned))}</div>
+    `;
+    card.addEventListener('click', () => startCharacter(char));
+    grid.appendChild(card);
+  });
+}
+
+/* ============================================================
+   DÉROULEMENT D'UNE SESSION DE DESSIN
+   ============================================================ */
+
+function startCharacter(char) {
+  state.currentChar = char;
+  state.currentStep = 0;
+  state.completedPaths = [];
+  state.strokes = [];
+  state.guideVisible = true;
+
+  $('#draw-title').innerHTML = `${charPreviewSVG(char).replace('<svg', '<svg style="width:36px;height:36px;"')} ${char.name}`;
+  renderStepsIndicator();
+  renderStep();
+  showScreen('screen-draw');
+  $('#draw-main').classList.toggle('lefty', state.lefty);
+  requestAnimationFrame(() => { resizeCanvases(); animateGuide(); });
+}
+
+function renderStepsIndicator() {
+  const ind = $('#steps-indicator');
+  ind.innerHTML = '';
+  state.currentChar.steps.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot' +
+      (i < state.currentStep ? ' done' : i === state.currentStep ? ' current' : '');
+    ind.appendChild(dot);
+  });
+}
+
+function renderStep() {
+  const char = state.currentChar;
+  const step = char.steps[state.currentStep];
+  if (!step) return;
+  $('#step-label').textContent = `Étape ${state.currentStep + 1} / ${char.steps.length}`;
+  $('#step-text').textContent = step.text;
+  $('#step-hint').textContent = step.hint;
+  $('#step-preview').innerHTML = step.preview;
+  $('#btn-next-step').textContent =
+    state.currentStep === char.steps.length - 1 ? "🏁 J'ai terminé !" : "J'ai fini ! →";
+  renderStepsIndicator();
+  redrawGuide();
+}
+
+let guideAnim = null;
+function animateGuide() {
+  cancelAnimationFrame(guideAnim);
+  const loop = () => {
+    if (!$('#screen-draw').classList.contains('active')) return;
+    redrawGuide();
+    guideAnim = requestAnimationFrame(loop);
+  };
+  guideAnim = requestAnimationFrame(loop);
+}
+
+function nextStep() {
+  const char = state.currentChar;
+  const step = char.steps[state.currentStep];
+  state.completedPaths.push(step.path);
+
+  if (state.currentStep < char.steps.length - 1) {
+    state.currentStep++;
+    renderStep();
+    toastStepPraise();
+  } else {
+    finishCharacter();
+  }
+}
+
+function toastStepPraise() {
+  const el = $('#step-text');
+  const original = el.textContent;
+  el.textContent = STEP_PRAISE[Math.floor(Math.random() * STEP_PRAISE.length)] + ' ⭐';
+  el.style.color = 'var(--success)';
+  setTimeout(() => { el.style.color = ''; }, 900);
+}
+
+function finishCharacter() {
+  cancelAnimationFrame(guideAnim);
+  const char = state.currentChar;
+  const earned = Math.max(state.stars[char.id] || 0, 3);
+  state.stars[char.id] = earned;
+  saveSettings();
+
+  $('#success-stars').textContent = '⭐⭐⭐';
+  $('#success-title').textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  $('#success-msg').textContent = char.encouragement;
+
+  // Re dessine l'œuvre complète (guide + traits utilisateur)
+  const sc = $('#success-canvas');
+  const sctx = sc.getContext('2d');
+  sctx.clearRect(0, 0, sc.width, sc.height);
+  const scale = sc.width / 200;
+  sctx.save();
+  sctx.scale(scale, scale);
+  // modèle en couleur
+  state.completedPaths.forEach(d => {
+    const pts = samplePath(d);
+    drawSmoothPath(sctx, pts, { strokeStyle: char.color + '40', lineWidth: 6 });
+  });
+  // traits de l'utilisateur par-dessus
+  state.strokes.forEach(s => {
+    drawSmoothPath(sctx, s.points, { strokeStyle: s.color, lineWidth: s.width });
+  });
+  sctx.restore();
+
+  showScreen('screen-success');
+  launchConfetti();
+
+  // Positionne le bouton "Suivant"
+  const idx = CHARACTERS.findIndex(c => c.id === char.id);
+  $('#btn-next-char').style.display = idx < CHARACTERS.length - 1 ? '' : 'none';
+}
+
+/* ---------- Dessin libre ---------- */
+
+function startFreeDraw() {
+  const freeChar = {
+    ...FREE_DRAW,
+    steps: [{ text: "Dessine ce que tu veux !", hint: "Laisse parler ton imagination.", path: "", start: [0, 0], end: [0, 0], preview: '' }]
+  };
+  state.currentChar = freeChar;
+  state.currentStep = 0;
+  state.completedPaths = [];
+  state.strokes = [];
+  state.guideVisible = false;
+
+  $('#draw-title').textContent = '🎨 Dessin libre';
+  $('#steps-indicator').innerHTML = '';
+  $('#step-label').textContent = 'À toi !';
+  $('#step-text').textContent = 'Dessine ce que tu veux !';
+  $('#step-hint').textContent = 'Laisse parler ton imagination.';
+  $('#step-preview').innerHTML = '<text x="100" y="115" font-size="60" text-anchor="middle">🎨</text>';
+  $('#btn-next-step').textContent = '🏁 J\'ai terminé !';
+
+  showScreen('screen-draw');
+  $('#draw-main').classList.toggle('lefty', state.lefty);
+  requestAnimationFrame(resizeCanvases);
+}
+
+/* ============================================================
+   CONFETTIS
+   ============================================================ */
+
+function launchConfetti() {
+  const canvas = $('#confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#ff8c42', '#2a9d8f', '#e9c46a', '#9b5de5', '#f15bb5', '#06d6a0'];
+  const parts = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: 4 + Math.random() * 6,
+    c: colors[Math.floor(Math.random() * colors.length)],
+    vy: 2 + Math.random() * 3,
+    vx: -1 + Math.random() * 2,
+    rot: Math.random() * Math.PI
+  }));
+  let frames = 0;
+  (function fall() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach(p => {
+      p.y += p.vy; p.x += p.vx; p.rot += 0.05;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+      ctx.restore();
+    });
+    if (++frames < 200) requestAnimationFrame(fall);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  })();
+}
+
+/* ============================================================
+   ÉVÉNEMENTS
+   ============================================================ */
+
+$('#btn-next-step').addEventListener('click', () => {
+  if (state.currentChar.id === 'libre') { finishFreeDraw(); return; }
+  nextStep();
+});
+
+function finishFreeDraw() {
+  const char = { ...FREE_DRAW };
+  state.currentChar = char;
+  state.completedPaths = [];
+  $('#success-stars').textContent = '⭐⭐⭐';
+  $('#success-title').textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  $('#success-msg').textContent = char.encouragement;
+  const sc = $('#success-canvas');
+  const sctx = sc.getContext('2d');
+  sctx.clearRect(0, 0, sc.width, sc.height);
+  const scale = sc.width / 200;
+  sctx.save(); sctx.scale(scale, scale);
+  state.strokes.forEach(s => drawSmoothPath(sctx, s.points, { strokeStyle: s.color, lineWidth: s.width }));
+  sctx.restore();
+  $('#btn-next-char').style.display = 'none';
+  showScreen('screen-success');
+  launchConfetti();
+}
+
+$('#btn-back').addEventListener('click', () => { cancelAnimationFrame(guideAnim); renderHome(); showScreen('screen-home'); });
+$('#btn-home').addEventListener('click', () => { renderHome(); showScreen('screen-home'); });
+$('#btn-retry').addEventListener('click', () => startCharacter(state.currentChar.id === 'libre' ? CHARACTERS[0] : state.currentChar));
+$('#btn-next-char').addEventListener('click', () => {
+  const idx = CHARACTERS.findIndex(c => c.id === state.currentChar.id);
+  if (idx < CHARACTERS.length - 1) startCharacter(CHARACTERS[idx + 1]);
+});
+$('#btn-free').addEventListener('click', startFreeDraw);
+
+$('#btn-undo').addEventListener('click', () => { state.strokes.pop(); redrawDrawing(); });
+$('#btn-clear').addEventListener('click', () => { state.strokes = []; redrawDrawing(); });
+$('#btn-show-guide').addEventListener('click', () => {
+  state.guideVisible = !state.guideVisible;
+  $('#btn-show-guide').style.opacity = state.guideVisible ? '1' : '0.5';
+  redrawGuide();
+});
+
+$('#btn-settings').addEventListener('click', () => {
+  const p = $('#settings-panel');
+  p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+});
+
+$('#toggle-lefty').addEventListener('click', e => {
+  state.lefty = !state.lefty;
+  e.currentTarget.classList.toggle('on', state.lefty);
+  saveSettings();
+});
+$('#toggle-thick').addEventListener('click', e => {
+  state.thick = !state.thick;
+  e.currentTarget.classList.toggle('on', state.thick);
+  saveSettings();
+});
+
+function renderColorDots() {
+  const wrap = $('#color-dots');
+  wrap.innerHTML = '';
+  COLORS.forEach(c => {
+    const dot = document.createElement('button');
+    dot.className = 'color-dot' + (c === state.color ? ' selected' : '');
+    dot.style.background = c;
+    dot.setAttribute('aria-label', 'Couleur ' + c);
+    dot.addEventListener('click', () => {
+      state.color = c;
+      saveSettings();
+      renderColorDots();
+    });
+    wrap.appendChild(dot);
+  });
+}
+
+window.addEventListener('resize', resizeCanvases);
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
+
+$('#toggle-lefty').classList.toggle('on', state.lefty);
+$('#toggle-thick').classList.toggle('on', state.thick);
+renderColorDots();
+renderHome();
+</script>
+</body>
+</html>
