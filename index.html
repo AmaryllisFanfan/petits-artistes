@@ -266,6 +266,9 @@ function ellipsePath(cx, cy, rx, ry) {
     " a " + rx + " " + ry + " 0 1 0 " + (-2 * rx) + " 0";
 }
 function circlePath(cx, cy, r) { return ellipsePath(cx, cy, r, r); }
+function rectPath(x, y, w, h) {
+  return "M" + x + " " + y + " L" + (x + w) + " " + y + " L" + (x + w) + " " + (y + h) + " L" + x + " " + (y + h) + " Z";
+}
 function polyPath(pts, close) {
   return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + (close ? " Z" : "");
 }
@@ -406,6 +409,22 @@ const DESSINS = [
     ]
   },
   {
+    id: "creeper", cat: "dessin", name: "Le Creeper", emoji: "💚", level: "Facile",
+    color: "#8bc34a",
+    intro: "Tu vas dessiner le Creeper avec des carrés et des rectangles. Surtout, ne le fais pas exploser !",
+    praise: "Ton Creeper est parfait… et il n'a pas explosé ! Tes carrés sont bien droits, bravo !",
+    steps: [
+      { text: "La tête, un grand carré", audio: "Dessine un grand carré pour la tête : quatre traits bien droits.",
+        path: rectPath(55, 18, 90, 80), start: [55, 18] },
+      { text: "Les yeux et la bouche", audio: "Deux yeux carrés, puis la bouche avec deux dents qui descendent.",
+        path: rectPath(70, 38, 18, 14) + " " + rectPath(112, 38, 18, 14) + " M85 62 L115 62 L115 90 L105 90 L105 74 L95 74 L95 90 L85 90 Z", start: [70, 38] },
+      { text: "Le corps et ses taches", audio: "Un rectangle pour le corps, et quelques petits carrés pour les taches.",
+        path: rectPath(65, 98, 70, 70) + " " + rectPath(75, 110, 10, 10) + " " + rectPath(110, 125, 10, 10) + " " + rectPath(90, 145, 8, 8) + " " + rectPath(118, 106, 8, 8), start: [65, 98] },
+      { text: "Les deux pieds", audio: "Deux rectangles pour les pieds, avec une petite tache sur chacun.",
+        path: rectPath(65, 168, 32, 20) + " " + rectPath(103, 168, 32, 20) + " " + rectPath(72, 174, 8, 8) + " " + rectPath(118, 174, 8, 8), start: [65, 168] }
+    ]
+  },
+  {
     id: "chat", cat: "dessin", name: "Chat minou", emoji: "🐱", level: "Facile",
     color: "#5b8def",
     intro: "Tu vas dessiner un chat tout doux. Étape par étape, comme à l'écran.",
@@ -416,6 +435,26 @@ const DESSINS = [
       { text: "Le corps assis", audio: "Descends deux courbes pour le corps, et ferme en bas.", path: "M72 106 Q55 158 75 175 L125 175 Q145 158 128 106", start: [72, 106] },
       { text: "La queue qui frise", audio: "Une queue qui part sur le côté et qui se recourbe.", path: "M125 175 Q168 176 160 138", start: [125, 175] },
       { text: "Le visage de minou", audio: "Deux yeux, un petit nez, et les moustaches.", path: circlePath(85, 70, 4) + circlePath(115, 70, 4) + " M95 86 L105 86 L100 93 Z M58 88 L84 92 M58 100 L84 98 M142 88 L116 92 M142 100 L116 98", start: [81, 70] }
+    ]
+  },
+  {
+    id: "peppa", cat: "dessin", name: "Peppa la cochonne", emoji: "🐷", level: "Moyen",
+    color: "#fd79a8",
+    intro: "Tu vas dessiner Peppa avec son museau, ses oreilles et sa queue en tire-bouchon !",
+    praise: "Groin groin ! Ta Peppa est adorable. Quelle queue en tire-bouchon !",
+    steps: [
+      { text: "La tête et le museau", audio: "Un grand rond pour la tête, et un ovale pour le museau à gauche.",
+        path: circlePath(95, 62, 32) + " " + ellipsePath(54, 48, 14, 11), start: [63, 62] },
+      { text: "Les oreilles et les yeux", audio: "Deux oreilles en ovale sur le dessus, et deux yeux ronds avec leurs pupilles.",
+        path: ellipsePath(98, 24, 5, 11) + " " + ellipsePath(116, 30, 5, 11) + " " + circlePath(80, 48, 5.5) + " " + circlePath(94, 48, 5.5) + " " + circlePath(80, 48, 2.2) + " " + circlePath(94, 48, 2.2), start: [93, 24] },
+      { text: "Le sourire, la joue et les narines", audio: "Un grand sourire, une joue ronde, et deux narines sur le museau.",
+        path: "M68 75 Q78 92 94 82 " + circlePath(110, 80, 10) + " " + circlePath(48, 46, 1.8) + " " + circlePath(58, 46, 1.8), start: [68, 75] },
+      { text: "La robe en triangle", audio: "Une robe en triangle qui s'évase, sous la tête.",
+        path: "M78 94 L112 94 L126 146 L58 146 Z", start: [78, 94] },
+      { text: "Les bras, les jambes et les bottes", audio: "Deux bras qui se lèvent avec des doigts, deux jambes et deux bottes carrées.",
+        path: "M73 106 Q56 100 44 88 M44 88 L38 84 M44 88 L40 94 M44 88 L47 80 M115 106 Q130 100 140 88 M140 88 L146 84 M140 88 L144 94 M140 88 L137 80 M80 146 L80 156 M104 146 L104 156 " + rectPath(70, 156, 20, 14) + " " + rectPath(96, 156, 20, 14), start: [73, 106] },
+      { text: "La queue en tire-bouchon", audio: "Et pour finir, une petite queue qui tourne en tire-bouchon !",
+        path: spiralPath(138, 122, 2, 8, 1.5), start: [140, 122] }
     ]
   },
   {
@@ -482,6 +521,24 @@ const DESSINS = [
         path: "M88 108 Q84 122 90 132 Q112 144 138 138 Q150 134 152 124 M94 130 L92 146 M85 146 Q87 151 90 146 Q93 151 96 146 Q99 151 101 146 M118 136 L118 150 M111 150 Q113 155 116 150 Q119 155 122 150 Q125 155 127 150 M142 132 L144 146 M137 146 Q139 151 142 146 Q145 151 148 146 Q151 151 153 146", start: [88, 108] },
       { text: "Les piquants et la queue", audio: "La queue qui se recourbe vers le haut, et les piquants sur le dos.",
         path: cubicPath([114, 94], [142, 124], [168, 122], [182, 92]) + " M152 124 Q174 122 182 92 " + spikeTriangles([114, 94], [140, 122], [162, 118], [172, 102], 4, 5, [120, 120]), start: [114, 94] }
+    ]
+  },
+  {
+    id: "requin", cat: "dessin", name: "Requin des mers", emoji: "🦈", level: "Moyen",
+    color: "#0984e3",
+    intro: "Tu vas dessiner un requin avec sa grande nageoire et sa queue en croissant !",
+    praise: "Quel beau requin ! Il nage comme un vrai. Tes courbes sont superbes !",
+    steps: [
+      { text: "Le corps tout long", audio: "Le dos tout long, et le ventre bien rond, jusqu'au museau pointu.",
+        path: "M15 95 Q35 70 70 70 Q120 68 152 84 M15 95 Q30 115 60 116 Q110 118 152 106", start: [15, 95] },
+      { text: "Les nageoires du dos", audio: "Une grande nageoire pointue sur le dos, et une petite près de la queue.",
+        path: "M72 71 L92 30 L108 72 M130 77 L140 58 L150 80", start: [72, 71] },
+      { text: "La queue en croissant", audio: "Une queue en croissant avec deux pointes, comme la lune.",
+        path: "M152 84 Q176 62 186 48 Q172 74 168 95 Q174 116 184 138 Q162 120 152 106", start: [152, 84] },
+      { text: "La nageoire du ventre", audio: "Une nageoire pointue sous le ventre.",
+        path: "M58 114 L76 140 L88 114", start: [58, 114] },
+      { text: "L'œil, la bouche et les ouïes", audio: "Un petit œil, une bouche qui sourit, et trois ouïes sur le côté.",
+        path: circlePath(32, 88, 2.5) + " M18 102 Q28 108 40 104 M55 84 Q53 92 55 100 M63 83 Q61 92 63 101 M71 84 Q69 92 71 100", start: [29.5, 88] }
     ]
   },
   {

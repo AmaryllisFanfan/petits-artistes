@@ -29,11 +29,12 @@ dédiée, utilisable hors connexion après le premier chargement.
 la pluie (lignes verticales), les étagères (horizontales), les vagues,
 les bulles (ronds), les montagnes (ponts), l'escargot (spirale).
 
-**2. Je dessine un personnage** — 7 modèles, du plus facile au plus difficile :
-poisson, chat, mouton, chien, T-rex, crocodile, monstre.
-(Le T-rex et le crocodile sont redessinés d'après des modèles de coloriages
-pour enfants : grande tête à dents zigzag et piquants pour le T-rex, long
-museau, yeux à pupilles et queue recourbée pour le crocodile.)
+**2. Je dessine un personnage** — 10 modèles, du plus facile au plus difficile :
+poisson, Creeper (carrés et rectangles), chat, Peppa, mouton, chien,
+T-rex, crocodile, requin, monstre.
+(Le T-rex, le crocodile, le requin, le Creeper et Peppa sont dessinés
+d'après les modèles fournis par la famille, simplifiés en tracés adaptés
+à un enfant de 5 ans.)
 
 ## Réglages
 
