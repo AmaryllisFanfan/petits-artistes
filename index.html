@@ -269,6 +269,40 @@ function circlePath(cx, cy, r) { return ellipsePath(cx, cy, r, r); }
 function rectPath(x, y, w, h) {
   return "M" + x + " " + y + " L" + (x + w) + " " + y + " L" + (x + w) + " " + (y + h) + " L" + x + " " + (y + h) + " Z";
 }
+function raysPath(cx, cy, r1, r2, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 2 * Math.PI;
+    const f = v => v.toFixed(1);
+    out.push("M" + f(cx + r1 * Math.cos(a)) + " " + f(cy + r1 * Math.sin(a)) +
+      " L" + f(cx + r2 * Math.cos(a)) + " " + f(cy + r2 * Math.sin(a)));
+  }
+  return out.join(" ");
+}
+function dashesOnCubic(p0, c1, c2, p1, n, len) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const t = i / (n + 1);
+    const [x, y] = cubicAt(p0, c1, c2, p1, t);
+    const [dx, dy] = cubicDerivAt(p0, c1, c2, p1, t);
+    const L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L * len / 2, uy = dy / L * len / 2;
+    const f = v => v.toFixed(1);
+    out.push("M" + f(x - ux) + " " + f(y - uy) + " L" + f(x + ux) + " " + f(y + uy));
+  }
+  return out.join(" ");
+}
+function flowerPath(cx, cy, r, prx, pry, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 2 * Math.PI - Math.PI / 2;
+    const px = Math.round((cx + r * Math.cos(a)) * 10) / 10;
+    const py = Math.round((cy + r * Math.sin(a)) * 10) / 10;
+    out.push(ellipsePath(px, py, prx, pry));
+  }
+  out.push(circlePath(cx, cy, Math.round(prx * 0.7 * 10) / 10));
+  return out.join(" ");
+}
 function polyPath(pts, close) {
   return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + (close ? " Z" : "");
 }
@@ -425,6 +459,28 @@ const DESSINS = [
     ]
   },
   {
+    id: "maison", cat: "dessin", name: "La petite maison", emoji: "🏠", level: "Facile",
+    color: "#d35400",
+    intro: "Tu vas dessiner une maison avec son toit pointu, sa porte et sa fenêtre à quatre carreaux.",
+    praise: "Quelle belle maison ! Elle est bien droite, on pourrait y habiter. Bravo, petit architecte !",
+    steps: [
+      { text: "Le toit, à gauche", audio: "Trace la pente gauche du toit, qui monte vers le sommet.",
+        path: "M100 12 L12 80", start: [100, 12] },
+      { text: "Le toit, à droite", audio: "Redescends de l'autre côté, puis trace la grande ligne horizontale sous le toit.",
+        path: "M100 12 L188 80 M10 82 L190 82", start: [100, 12] },
+      { text: "Les murs", audio: "Descends le mur gauche, trace le sol, et remonte le mur droit.",
+        path: "M26 82 L26 188 L174 188 L174 82", start: [26, 82] },
+      { text: "La porte", audio: "Un grand rectangle pour la porte, contre le sol.",
+        path: rectPath(42, 102, 54, 86), start: [42, 102] },
+      { text: "La poignée", audio: "Un petit rond pour la poignée de la porte.",
+        path: circlePath(84, 146, 4), start: [80, 146] },
+      { text: "La fenêtre", audio: "Un carré pour la fenêtre, à côté de la porte.",
+        path: rectPath(110, 102, 52, 52), start: [110, 102] },
+      { text: "Les quatre carreaux", audio: "Une barre verticale et une barre horizontale pour faire quatre carreaux.",
+        path: "M136 102 L136 154 M110 128 L162 128", start: [136, 102] }
+    ]
+  },
+  {
     id: "chat", cat: "dessin", name: "Chat minou", emoji: "🐱", level: "Facile",
     color: "#5b8def",
     intro: "Tu vas dessiner un chat tout doux. Étape par étape, comme à l'écran.",
@@ -435,6 +491,28 @@ const DESSINS = [
       { text: "Le corps assis", audio: "Descends deux courbes pour le corps, et ferme en bas.", path: "M72 106 Q55 158 75 175 L125 175 Q145 158 128 106", start: [72, 106] },
       { text: "La queue qui frise", audio: "Une queue qui part sur le côté et qui se recourbe.", path: "M125 175 Q168 176 160 138", start: [125, 175] },
       { text: "Le visage de minou", audio: "Deux yeux, un petit nez, et les moustaches.", path: circlePath(85, 70, 4) + circlePath(115, 70, 4) + " M95 86 L105 86 L100 93 Z M58 88 L84 92 M58 100 L84 98 M142 88 L116 92 M142 100 L116 98", start: [81, 70] }
+    ]
+  },
+  {
+    id: "champignon", cat: "dessin", name: "Le champignon rigolo", emoji: "🍄", level: "Facile",
+    color: "#e74c3c",
+    intro: "Tu vas dessiner un champignon rigolo avec un grand chapeau à taches et un petit visage souriant.",
+    praise: "Ton champignon est tout mignon avec son grand sourire ! Tes ronds sont très réussis.",
+    steps: [
+      { text: "Le chapeau, un grand dôme", audio: "Trace un grand dôme bien rond pour le chapeau.",
+        path: "M30 105 Q30 35 100 35 Q170 35 170 105", start: [30, 105] },
+      { text: "Le dessous du chapeau", audio: "Une courbe pour fermer le chapeau, et trois petites lamelles dessous.",
+        path: "M30 105 Q100 128 170 105 M60 112 L60 120 M100 118 L100 126 M140 112 L140 120", start: [30, 105] },
+      { text: "Les grosses taches", audio: "Trois gros ronds sur le chapeau.",
+        path: circlePath(55, 78, 10) + " " + circlePath(100, 58, 12) + " " + circlePath(142, 76, 9), start: [45, 78] },
+      { text: "Les petites taches", audio: "Encore trois petites taches rondes entre les grosses.",
+        path: circlePath(80, 96, 6) + " " + circlePath(122, 96, 6) + " " + circlePath(100, 88, 5), start: [74, 96] },
+      { text: "Le pied du champignon", audio: "Deux traits qui descendent, et un bas bien arrondi pour le pied.",
+        path: "M70 112 L70 140 Q70 158 100 158 Q130 158 130 140 L130 112", start: [70, 112] },
+      { text: "Les yeux et le sourire", audio: "Deux yeux en ovale avec leurs pupilles, et un grand sourire.",
+        path: ellipsePath(85, 132, 4, 6) + " " + ellipsePath(115, 132, 4, 6) + " M92 146 Q100 154 108 146", start: [81, 132] },
+      { text: "Les joues et l'herbe", audio: "Deux joues rondes, et un peu d'herbe tout autour.",
+        path: circlePath(76, 150, 4) + " " + circlePath(124, 150, 4) + " M52 162 L46 170 M60 164 L58 174 M148 162 L154 170 M140 164 L142 174", start: [72, 150] }
     ]
   },
   {
@@ -539,6 +617,56 @@ const DESSINS = [
         path: "M58 114 L76 140 L88 114", start: [58, 114] },
       { text: "L'œil, la bouche et les ouïes", audio: "Un petit œil, une bouche qui sourit, et trois ouïes sur le côté.",
         path: circlePath(32, 88, 2.5) + " M18 102 Q28 108 40 104 M55 84 Q53 92 55 100 M63 83 Q61 92 63 101 M71 84 Q69 92 71 100", start: [29.5, 88] }
+    ]
+  },
+  {
+    id: "loup", cat: "dessin", name: "P'tit Loup", emoji: "🐺", level: "Plus difficile",
+    color: "#636e72",
+    intro: "Tu vas dessiner P'tit Loup avec son très long museau, son pull rayé et ses baskets. Un vrai défi, étape par étape !",
+    praise: "Ouahou ! Ton P'tit Loup est magnificent, avec son long museau et son pull rayé. Tu es un vrai champion du dessin !",
+    steps: [
+      { text: "Le très long museau", audio: "Trace le dessus du museau, tout long, puis arrondis le bout du nez.",
+        path: "M72 40 L148 40 Q166 40 166 53 Q166 66 148 66", start: [72, 40] },
+      { text: "La gueule, les dents et les moustaches", audio: "Reviens en dessous du museau, ajoute trois dents pointues et les moustaches du nez.",
+        path: "M148 66 L78 66 M95 66 L99 74 L103 66 M112 66 L116 74 L120 66 M129 66 L133 74 L137 66 M166 58 L176 60 M166 63 L176 67 M164 67 L172 73", start: [148, 66] },
+      { text: "La tête et l'œil", audio: "Le crâne qui arrondit vers l'arrière, un grand œil rond avec sa pupille, et le sourcil.",
+        path: "M72 40 Q58 24 42 30 Q28 38 30 54 Q32 66 46 66 " + circlePath(54, 50, 9) + " " + circlePath(58, 51, 3.2) + " M44 38 Q54 32 64 36", start: [72, 40] },
+      { text: "Les deux oreilles", audio: "Deux oreilles pointues : une sur le dessus, une à l'arrière.",
+        path: "M46 32 L52 12 L58 34 Z M36 32 L16 22 L30 48 Z", start: [46, 32] },
+      { text: "Le sourire et la langue", audio: "La mâchoire qui s'ouvre en grand sourire, et la langue à l'intérieur.",
+        path: "M78 66 Q74 84 58 86 Q44 84 46 66 M56 78 Q64 74 70 80", start: [78, 66] },
+      { text: "Le pull rayé", audio: "Le pull avec ses rayures horizontales, bien droites.",
+        path: "M44 84 L74 86 L70 138 L50 138 Z M46 96 L73 97 M46 108 L72 109 M47 120 L71 121 M48 130 L70 131", start: [44, 84] },
+      { text: "Le bras levé et la queue touffue", audio: "Un bras qui se lève avec sa main aux doigts écartés, et la queue toute hérissée.",
+        path: "M46 90 Q28 78 18 60 M18 60 L10 52 M18 60 L12 64 M18 60 L16 48 M18 60 L24 52 M50 128 Q34 118 20 122 L26 128 L14 130 L24 136 L14 142 L26 142 Q38 146 50 138", start: [46, 90] },
+      { text: "Le short, les jambes et les baskets", audio: "Le short, deux jambes, et deux baskets avec leurs lacets.",
+        path: "M50 138 L70 138 L76 158 L60 158 L58 150 L54 158 L42 158 Z M46 158 L44 172 M66 158 L70 170 M30 176 Q28 166 40 166 L52 166 Q58 166 58 172 L58 178 L30 178 Z M38 170 L50 170 M38 174 L50 174 M62 174 Q62 164 74 164 L90 164 Q98 164 98 170 L98 176 L62 176 Z M70 168 L84 168 M70 172 L84 172", start: [50, 138] }
+    ]
+  },
+  {
+    id: "nature", cat: "dessin", name: "La nature", emoji: "🌞", level: "Plus difficile",
+    color: "#27ae60",
+    intro: "Tu vas dessiner un paysage de nature : le soleil, les nuages, un arbre, un chemin, une fleur et une feuille. Neuf étapes, à ton rythme !",
+    praise: "Quel magnifique paysage ! Soleil, arbre, chemin et fleur : tu as tout dessiné. Bravo, petit artiste de la nature !",
+    steps: [
+      { text: "Le soleil, un grand rond", audio: "Commence par un grand rond pour le soleil, en haut.",
+        path: circlePath(140, 45, 20), start: [120, 45] },
+      { text: "Les rayons du soleil", audio: "Plein de petits rayons tout autour du soleil, comme des piquants doux.",
+        path: raysPath(140, 45, 25, 33, 10), start: [165, 45] },
+      { text: "Le visage du soleil", audio: "Deux yeux qui sourient, une bouche, et des petites taches de rousseur.",
+        path: "M130 42 Q133 37 136 42 M144 42 Q147 37 150 42 M132 52 Q140 60 148 52 " + circlePath(134, 49, 1) + " " + circlePath(140, 51, 1) + " " + circlePath(146, 49, 1) + " " + circlePath(137, 55, 1) + " " + circlePath(143, 55, 1), start: [130, 42] },
+      { text: "Les nuages", audio: "Deux nuages tout doux dans le ciel, un grand et un petit.",
+        path: "M22 44 Q14 44 16 36 Q18 28 28 30 Q30 18 42 20 Q50 10 60 18 Q72 16 74 28 Q84 30 80 40 Q82 46 72 46 Z M160 104 Q154 104 156 98 Q158 92 166 94 Q168 86 176 88 Q184 84 188 92 Q196 94 194 100 Q196 106 188 106 Z", start: [22, 44] },
+      { text: "L'arbre et son tronc", audio: "Une grosse couronne de feuilles toute bosselée, et le tronc en dessous.",
+        path: cloudPath(45, 112, 26, 7, 5) + " M42 138 L40 162 M52 138 L54 162", start: [19, 112] },
+      { text: "Les feuilles de l'arbre", audio: "Quatre petites feuilles pointues sur la couronne.",
+        path: "M30 92 Q24 100 30 108 Q36 100 30 92 Z M55 88 Q49 96 55 104 Q61 96 55 88 Z M40 118 Q34 126 40 134 Q46 126 40 118 Z M62 114 Q56 122 62 130 Q68 122 62 114 Z", start: [30, 92] },
+      { text: "Le chemin qui serpente", audio: "Deux courbes parallèles qui serpente vers le bas, comme un chemin.",
+        path: "M92 92 Q138 96 128 128 Q118 158 152 182 M108 86 Q154 92 144 124 Q134 154 168 178", start: [92, 92] },
+      { text: "Les pointillés et les touffes d'herbe", audio: "Les petits pointillés au milieu du chemin, et des touffes d'herbe sur les côtés.",
+        path: dashesOnCubic([100, 89], [150, 90], [120, 160], [160, 180], 5, 7) + " M80 182 L83 174 L86 182 L89 174 L92 182 M156 186 L159 178 L162 186 L165 178 L168 186 M28 162 L31 155 L34 162 L37 155 L40 162", start: [100, 89] },
+      { text: "La fleur et la feuille", audio: "Une fleur avec ses pétales et sa tige, et une grande feuille avec ses nervures.",
+        path: flowerPath(178, 132, 7, 3.5, 5, 5) + " M178 142 Q174 156 172 168 M174 156 Q166 152 164 158 Q170 162 174 156 Z M21 182 Q35 172 49 182 Q35 192 21 182 Z M23 182 L47 182 M30 182 L34 177 M30 182 L34 187 M40 182 L44 177 M40 182 L44 187", start: [178, 120] }
     ]
   },
   {

@@ -29,12 +29,15 @@ dédiée, utilisable hors connexion après le premier chargement.
 la pluie (lignes verticales), les étagères (horizontales), les vagues,
 les bulles (ronds), les montagnes (ponts), l'escargot (spirale).
 
-**2. Je dessine un personnage** — 10 modèles, du plus facile au plus difficile :
-poisson, Creeper (carrés et rectangles), chat, Peppa, mouton, chien,
-T-rex, crocodile, requin, monstre.
-(Le T-rex, le crocodile, le requin, le Creeper et Peppa sont dessinés
-d'après les modèles fournis par la famille, simplifiés en tracés adaptés
-à un enfant de 5 ans.)
+**2. Je dessine un personnage** — 14 modèles, du plus facile au plus difficile :
+poisson, Creeper, maison (7 étapes), chat, champignon rigolo (7 étapes),
+Peppa, mouton, chien, T-rex, crocodile, requin, P'tit Loup (8 étapes),
+nature (9 étapes : soleil, nuages, arbre, chemin, fleur, feuille), monstre.
+
+Les modèles sont dessinés d'après les images fournies par la famille,
+simplifiés en tracés adaptés à un enfant de 5 ans. Les derniers-nés
+(maison, champignon, P'tit Loup, nature) sont les plus fidèles et comptent
+plus d'étapes, à faire à son rythme avec les boutons Pause et Replay.
 
 ## Réglages
 
