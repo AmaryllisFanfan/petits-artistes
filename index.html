@@ -285,6 +285,44 @@ function cloudPath(cx, cy, r, bumps, amp) {
   }
   return polyPath(pts, true);
 }
+function cubicPath(p0, c1, c2, p1) {
+  return "M" + p0.join(" ") + " C" + c1.join(" ") + " " + c2.join(" ") + " " + p1.join(" ");
+}
+function cubicAt(p0, c1, c2, p1, t) {
+  const u = 1 - t;
+  return [
+    u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0],
+    u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]
+  ];
+}
+function cubicDerivAt(p0, c1, c2, p1, t) {
+  const u = 1 - t;
+  return [
+    3 * u * u * (c1[0] - p0[0]) + 6 * u * t * (c2[0] - c1[0]) + 3 * t * t * (p1[0] - c2[0]),
+    3 * u * u * (c1[1] - p0[1]) + 6 * u * t * (c2[1] - c1[1]) + 3 * t * t * (p1[1] - c2[1])
+  ];
+}
+// Petits triangles (piquants) plantés le long d'une courbe de Bézier,
+// orientés vers l'extérieur (à l'opposé du point "interior" = le corps).
+function spikeTriangles(p0, c1, c2, p1, count, size, interior) {
+  const out = [];
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1);
+    const [x, y] = cubicAt(p0, c1, c2, p1, t);
+    const [dx, dy] = cubicDerivAt(p0, c1, c2, p1, t);
+    const L = Math.hypot(dx, dy) || 1;
+    const tx = dx / L, ty = dy / L;
+    let nx = -ty, ny = tx;
+    if ((x - interior[0]) * nx + (y - interior[1]) * ny < 0) { nx = -nx; ny = -ny; }
+    const half = size * 0.75;
+    const b1 = [x - tx * half, y - ty * half];
+    const b2 = [x + tx * half, y + ty * half];
+    const tip = [x + nx * size, y + ny * size];
+    const f = p => p[0].toFixed(1) + " " + p[1].toFixed(1);
+    out.push("M" + f(b1) + " L" + f(tip) + " L" + f(b2) + " Z");
+  }
+  return out.join(" ");
+}
 
 /* ============================================================
    CONTENUS : graphisme (échauffements) + personnages
@@ -407,31 +445,43 @@ const DESSINS = [
     ]
   },
   {
-    id: "dino", cat: "dessin", name: "Dino le gentil", emoji: "🦕", level: "Moyen",
-    color: "#2a9d8f",
-    intro: "Tu vas dessiner un doux dinosaure au long cou. Une étape à la fois !",
-    praise: "Tu as dessiné un superbe dinosaure ! Tes traits sont de plus en plus sûrs.",
+    id: "trex", cat: "dessin", name: "Rex le T-rex", emoji: "🦖", level: "Moyen",
+    color: "#e76f51",
+    intro: "Tu vas dessiner un T-rex avec une grande tête, des dents pointues et tout petits bras !",
+    praise: "Roooar ! Ton T-rex est terrible… et très mignon ! Quel beau dessin !",
     steps: [
-      { text: "Le long cou", audio: "Descends une grande ligne pour le cou.", path: "M60 40 Q55 90 60 130", start: [60, 40] },
-      { text: "La petite tête", audio: "Une boucle en haut pour la tête.", path: "M60 40 Q40 15 62 12 Q85 12 82 32 Q80 44 60 40", start: [60, 40] },
-      { text: "Le grand ventre", audio: "Une grosse courbe pour le ventre, qui revient vers le cou.", path: "M60 130 Q30 135 32 160 Q35 185 95 182 Q140 180 138 150 Q136 128 100 128", start: [60, 130] },
-      { text: "La queue", audio: "Une longue courbe qui part vers la droite pour la queue.", path: "M138 150 Q170 145 182 120", start: [138, 150] },
-      { text: "Les deux pattes", audio: "Deux pattes avec des petits doigts.", path: "M55 182 L55 192 M55 192 L45 192 M55 192 L65 192 M110 180 L110 192 M110 192 L100 192 M110 192 L120 192", start: [55, 182] },
-      { text: "L'œil et les piquants", audio: "Un œil, et des petites pointes sur le dos.", path: circlePath(70, 24, 4) + " M62 12 L66 4 L70 12 M74 13 L79 6 L82 15", start: [66, 24] }
+      { text: "La grande tête", audio: "Une grande tête toute ronde, avec un museau épaté.",
+        path: "M38 74 Q30 68 32 54 Q34 32 56 24 Q82 16 98 28 C108 36 114 60 110 82", start: [38, 74] },
+      { text: "La gueule et les dents", audio: "Une ligne pour la bouche, des dents en zigzag, et le menton.",
+        path: "M38 74 L80 74 M42 74 L46 82 L50 74 L54 82 L58 74 L62 82 L66 74 L70 82 L74 74 M38 74 Q40 86 56 88 Q68 90 73 98", start: [38, 74] },
+      { text: "Les yeux et les narines", audio: "Deux yeux en amande, et deux petites narines sur le museau.",
+        path: ellipsePath(80, 44, 3, 5.5) + " " + ellipsePath(92, 44, 3, 5.5) + " " + circlePath(46, 54, 2) + " " + circlePath(54, 54, 2), start: [77, 44] },
+      { text: "Les tout petits bras", audio: "Deux petits bras tout courts avec des griffes, sur le ventre.",
+        path: "M74 104 Q62 102 58 110 M58 110 L53 107 M58 110 L54 114 M76 114 Q66 114 62 122 M62 122 L57 119 M62 122 L58 126", start: [74, 104] },
+      { text: "Le ventre et les pattes", audio: "Le ventre qui descend, deux grosses pattes et des griffes au sol.",
+        path: "M73 98 Q66 114 70 128 Q74 142 78 146 L116 146 M78 146 L78 164 M90 146 L90 164 M74 164 L94 164 M77 164 L75 172 L80 164 L83 172 L87 164 L90 172 L93 164 M104 146 L104 164 M116 146 L116 164 M100 164 L120 164 M103 164 L101 172 L106 164 L109 172 L113 164 L116 172 L119 164", start: [73, 98] },
+      { text: "Le dos, les piquants et la queue", audio: "Le dos avec ses piquants, et la queue qui part sur le côté.",
+        path: cubicPath([110, 82], [122, 110], [126, 140], [150, 146]) + " " + cubicPath([150, 146], [166, 148], [176, 138], [178, 122]) + " M116 146 Q146 152 178 122 " + spikeTriangles([98, 28], [108, 36], [114, 60], [110, 82], 3, 4.5, [70, 60]) + " " + spikeTriangles([110, 82], [122, 110], [126, 140], [150, 146], 4, 5, [84, 110]) + " " + spikeTriangles([150, 146], [164, 148], [172, 140], [174, 126], 3, 4.5, [120, 130]), start: [110, 82] }
     ]
   },
   {
     id: "croc", cat: "dessin", name: "Croc le crocodile", emoji: "🐊", level: "Moyen",
     color: "#6ab04c",
-    intro: "Un crocodile avec une très longue gueule ! À toi de jouer.",
-    praise: "Quelle longue gueule de crocodile ! Tu tiens ton crayon de mieux en mieux.",
+    intro: "Tu vas dessiner un crocodile avec un long museau, des yeux à bosses et une queue qui se recourbe !",
+    praise: "Quelle gueule de crocodile ! Elle ressemble à un vrai, bravo !",
     steps: [
-      { text: "Le dessus de la gueule", audio: "Une grande ligne couchée pour le dessus de la gueule.", path: "M25 90 Q100 75 175 90", start: [25, 90] },
-      { text: "Le dessous de la gueule", audio: "Une deuxième ligne en dessous pour fermer la bouche.", path: "M175 90 Q178 108 160 110 L45 112 Q25 110 25 90", start: [175, 90] },
-      { text: "Le dos rond", audio: "Une belle courbe pour le dos.", path: "M60 112 Q55 140 75 148 Q120 158 150 140 Q165 128 160 110", start: [60, 112] },
-      { text: "Les piquants", audio: "Des petits triangles sur le dos, comme une couronne.", path: "M75 145 L82 132 L90 148 M100 152 L108 138 L116 152 M126 150 L134 137 L141 146", start: [75, 145] },
-      { text: "Les pattes", audio: "Quatre petites pattes avec des doigts.", path: "M70 150 L68 168 M68 168 L58 168 M68 168 L78 168 M140 140 L142 160 M142 160 L132 160 M142 160 L152 160", start: [70, 150] },
-      { text: "L'œil, les dents, la queue", audio: "Un œil, des dents en zigzag, et une queue pointue.", path: circlePath(150, 82, 5) + " M60 112 L66 120 L72 112 L78 120 L84 112 M160 110 Q180 118 188 100", start: [145, 82] }
+      { text: "Le long museau", audio: "Trace le dessus du museau, tout long, arrondis le bout, et reviens pour la gueule.",
+        path: "M66 64 L26 64 Q14 64 14 76 Q14 88 26 88 L58 91 Q80 94 92 85", start: [66, 64] },
+      { text: "Le haut de la tête", audio: "Deux bosses pour les yeux, puis le crâne qui descend vers le dos.",
+        path: "M66 64 Q66 52 75 54 Q79 44 88 48 Q99 50 105 62 Q113 76 114 94", start: [66, 64] },
+      { text: "Les yeux et les narines", audio: "Deux gros yeux ronds avec leurs pupilles, et deux petites narines au bout du museau.",
+        path: circlePath(75, 64, 7) + " " + circlePath(89, 60, 8) + " " + circlePath(72.5, 65, 2.4) + " " + circlePath(86.5, 61.5, 2.6) + " " + ellipsePath(23, 69, 2.2, 3.2) + " " + ellipsePath(32, 69, 2.2, 3.2), start: [68, 64] },
+      { text: "La mâchoire et les dents", audio: "La mâchoire du bas qui descend, puis trois petites dents pointues.",
+        path: "M26 88 Q32 104 56 108 Q76 112 88 108 M56 91 L60 99 L64 91 M69 92 L73 100 L77 92 M82 91 L86 98 L90 90", start: [26, 88] },
+      { text: "Le ventre et les pattes", audio: "Le ventre rond, puis trois petites pattes avec des pieds palmés.",
+        path: "M88 108 Q84 122 90 132 Q112 144 138 138 Q150 134 152 124 M94 130 L92 146 M85 146 Q87 151 90 146 Q93 151 96 146 Q99 151 101 146 M118 136 L118 150 M111 150 Q113 155 116 150 Q119 155 122 150 Q125 155 127 150 M142 132 L144 146 M137 146 Q139 151 142 146 Q145 151 148 146 Q151 151 153 146", start: [88, 108] },
+      { text: "Les piquants et la queue", audio: "La queue qui se recourbe vers le haut, et les piquants sur le dos.",
+        path: cubicPath([114, 94], [142, 124], [168, 122], [182, 92]) + " M152 124 Q174 122 182 92 " + spikeTriangles([114, 94], [140, 122], [162, 118], [172, 102], 4, 5, [120, 120]), start: [114, 94] }
     ]
   },
   {
@@ -538,8 +588,10 @@ function samplePath(d, stepLen) {
   svg.appendChild(path);
   document.body.appendChild(svg);
   const len = path.getTotalLength();
+  // Pas adaptatif : les petits ronds (pupilles, narines) restent bien lisses
+  const step = Math.min(stepLen || 2.5, len / 24);
   const pts = [];
-  for (let l = 0; l <= len; l += stepLen || 2.5) {
+  for (let l = 0; l <= len; l += step) {
     const p = path.getPointAtLength(l);
     pts.push([p.x, p.y]);
   }

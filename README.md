@@ -30,7 +30,10 @@ la pluie (lignes verticales), les étagères (horizontales), les vagues,
 les bulles (ronds), les montagnes (ponts), l'escargot (spirale).
 
 **2. Je dessine un personnage** — 7 modèles, du plus facile au plus difficile :
-poisson, chat, mouton, chien, dino, crocodile, monstre.
+poisson, chat, mouton, chien, T-rex, crocodile, monstre.
+(Le T-rex et le crocodile sont redessinés d'après des modèles de coloriages
+pour enfants : grande tête à dents zigzag et piquants pour le T-rex, long
+museau, yeux à pupilles et queue recourbée pour le crocodile.)
 
 ## Réglages
 
