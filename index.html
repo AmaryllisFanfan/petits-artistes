@@ -364,7 +364,7 @@ const DESSINS = [
       { text: "Le corps, un gros ovale", audio: "Dessine un gros ovale pour le corps du poisson.", path: ellipsePath(95, 100, 55, 38), start: [40, 100] },
       { text: "La queue en triangle", audio: "À droite, dessine un triangle pour la queue.", path: "M148 100 L185 68 L185 132 Z", start: [148, 100] },
       { text: "L'œil et la bouche", audio: "Un petit rond pour l'œil, et une boucle qui sourit pour la bouche.", path: circlePath(68, 88, 6) + " M58 114 Q72 126 88 114", start: [62, 88] },
-      { text: "La nageoire et les bulles", audio: "Une nageoire sur le dos, et deux petites bulles.", path: "M90 64 Q100 38 118 62 M28 48 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M18 26 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0", start: [90, 64] }
+      { text: "La nageoire et les bulles", audio: "Une nageoire sur le dos, et deux petites bulles.", path: "M90 64 Q100 38 118 62 " + circlePath(28, 48, 5) + " " + circlePath(18, 26, 4), start: [90, 64] }
     ]
   },
   {
@@ -489,7 +489,7 @@ function speak(text) {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "fr-FR"; u.rate = 0.95; u.pitch = 1.1;
+    u.lang = "fr-FR"; u.rate = 0.8; u.pitch = 1.1;
     const v = voices.find(v => v.lang && v.lang.indexOf("fr") === 0);
     if (v) u.voice = v;
     window.speechSynthesis.speak(u);
@@ -502,7 +502,14 @@ function speak(text) {
 const canvas = $("#demo-canvas");
 const ctx = canvas.getContext("2d");
 let size = { w: 0, h: 0 };
-const anim = { pts: [], idx: 0, playing: false, raf: null, lastT: 0, speed: 0.05, ended: false };
+const anim = {
+  strokes: [],    // coups de crayon de l'étape courante (tableaux de points)
+  strokeIdx: 0,   // coup de crayon courant
+  idx: 0,         // progression dans le coup de crayon courant
+  mode: "draw",   // "draw" (crayon posé) ou "lift" (crayon levé)
+  liftFrom: null, liftTo: null, liftT: 0, liftDur: 600,
+  playing: false, raf: null, lastT: 0, speed: 0.02, ended: false
+};
 let stepTimer = null;
 
 function resizeStage() {
@@ -539,6 +546,17 @@ function samplePath(d, stepLen) {
   document.body.removeChild(svg);
   return pts;
 }
+// Découpe un tracé en coups de crayon indépendants : chaque "M" = crayon levé.
+// Évite les lignes parasites qui relieraient les yeux, moustaches, bulles…
+function sampleStrokes(d) {
+  return d.split(/(?=M)/).map(s => s.trim()).filter(Boolean).map(sd => samplePath(sd));
+}
+// Vitesse de démonstration lente et adaptée à un enfant de 5 ans :
+// chaque coup de crayon dure entre 2,5 s et 12 s selon sa longueur.
+function strokeSpeed(pts) {
+  const duration = Math.min(12000, Math.max(2500, pts.length * 90));
+  return pts.length / duration;
+}
 function strokePts(pts, upTo, style) {
   if (pts.length < 2 || upTo <= 0) return;
   ctx.save();
@@ -560,30 +578,48 @@ function drawDemo(t) {
 
   if (state.showAll) {
     ex.steps.forEach(s => {
-      strokePts(samplePath(s.path), 1e9, { strokeStyle: color, lineWidth: 5 });
+      sampleStrokes(s.path).forEach(pts => {
+        strokePts(pts, 1e9, { strokeStyle: color, lineWidth: 5 });
+      });
     });
     return;
   }
   // Étapes validées : en filigrane coloré
   state.completed.forEach(d => {
-    strokePts(samplePath(d), 1e9, { strokeStyle: color + "40", lineWidth: 5 });
+    sampleStrokes(d).forEach(pts => {
+      strokePts(pts, 1e9, { strokeStyle: color + "40", lineWidth: 5 });
+    });
   });
   const st = ex.steps[state.step];
-  if (!st) return;
+  if (!st || !anim.strokes.length) return;
 
-  // Tracé restant : pointillés très légers
-  const full = anim.pts.length ? anim.pts : samplePath(st.path);
-  ctx.save();
-  ctx.setLineDash([2, 10]);
-  strokePts(full, 1e9, { strokeStyle: color + "26", lineWidth: 3 });
-  ctx.restore();
+  // Chaque coup de crayon est dessiné séparément, sans jamais relier les traits.
+  anim.strokes.forEach((pts, i) => {
+    if (i < anim.strokeIdx) {
+      // coups de crayon déjà démontrés dans cette étape
+      strokePts(pts, 1e9, { strokeStyle: color, lineWidth: 6 });
+    } else if (i === anim.strokeIdx) {
+      // coup de crayon courant : reste en pointillés légers + portion démontrée
+      ctx.save();
+      ctx.setLineDash([2, 10]);
+      strokePts(pts, 1e9, { strokeStyle: color + "26", lineWidth: 3 });
+      ctx.restore();
+      if (anim.mode === "draw") {
+        strokePts(pts, anim.idx, { strokeStyle: color, lineWidth: 6 });
+      }
+    } else {
+      // coups de crayon à venir : pointillés légers uniquement
+      ctx.save();
+      ctx.setLineDash([2, 10]);
+      strokePts(pts, 1e9, { strokeStyle: color + "26", lineWidth: 3 });
+      ctx.restore();
+    }
+  });
 
-  // Portion déjà démontrée
-  strokePts(full, anim.idx, { strokeStyle: color, lineWidth: 6 });
-
-  // Point de départ pulsant (tant que la démo n'a pas dépassé le départ)
-  if (anim.idx < 4) {
-    const [sx, sy] = toCanvas(st.start[0], st.start[1]);
+  // Point de départ pulsant au début de chaque coup de crayon
+  if (anim.mode === "draw" && anim.idx < 4) {
+    const pts = anim.strokes[anim.strokeIdx];
+    const [sx, sy] = toCanvas(pts[0][0], pts[0][1]);
     const r = 8 + Math.sin(t / 180) * 3;
     ctx.beginPath(); ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(6,214,160,0.25)"; ctx.fill();
@@ -592,11 +628,24 @@ function drawDemo(t) {
     ctx.lineWidth = 3; ctx.strokeStyle = "white"; ctx.stroke();
   }
 
-  // Le crayon animé + flèche de direction
-  if (anim.pts.length && anim.idx > 0 && anim.idx < anim.pts.length) {
-    const i = Math.min(Math.floor(anim.idx), anim.pts.length - 1);
-    const p = anim.pts[i];
-    const q = anim.pts[Math.min(i + 2, anim.pts.length - 1)];
+  // Le crayon animé
+  if (anim.mode === "lift") {
+    // Crayon LEVÉ : il se déplace sans dessiner, plus haut et translucide
+    const k = Math.min(anim.liftT / anim.liftDur, 1);
+    const x = anim.liftFrom[0] + (anim.liftTo[0] - anim.liftFrom[0]) * k;
+    const y = anim.liftFrom[1] + (anim.liftTo[1] - anim.liftFrom[1]) * k;
+    const [px, py] = toCanvas(x, y);
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.font = "30px serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✏️", px, py - 30);
+    ctx.restore();
+  } else if (anim.idx > 0) {
+    const pts = anim.strokes[anim.strokeIdx];
+    const i = Math.min(Math.floor(anim.idx), pts.length - 1);
+    const p = pts[i];
+    const q = pts[Math.min(i + 2, pts.length - 1)];
     const [px, py] = toCanvas(p[0], p[1]);
     const [qx, qy] = toCanvas(q[0], q[1]);
     const angle = Math.atan2(qy - py, qx - px);
@@ -607,7 +656,7 @@ function drawDemo(t) {
     ctx.moveTo(26, 0); ctx.lineTo(14, -7); ctx.lineTo(14, 7);
     ctx.closePath(); ctx.fillStyle = color; ctx.fill();
     ctx.restore();
-    // crayon
+    // crayon posé sur la feuille
     ctx.save();
     ctx.font = "34px serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -621,13 +670,39 @@ function loop(t) {
   const dt = Math.min(t - anim.lastT, 50);
   anim.lastT = t;
   if (anim.playing) {
-    anim.idx += dt * anim.speed;
-    if (anim.idx >= anim.pts.length - 1) {
-      anim.idx = anim.pts.length - 1;
-      anim.playing = false;
-      anim.ended = true;
-      $("#btn-playpause").textContent = "▶️";
-      speak("À toi !");
+    if (anim.mode === "draw") {
+      const pts = anim.strokes[anim.strokeIdx];
+      anim.idx += dt * anim.speed;
+      if (anim.idx >= pts.length - 1) {
+        anim.idx = pts.length - 1;
+        if (anim.strokeIdx < anim.strokes.length - 1) {
+          // Fin d'un trait : on LÈVE le crayon vers le prochain
+          anim.mode = "lift";
+          anim.liftFrom = pts[pts.length - 1];
+          anim.liftTo = anim.strokes[anim.strokeIdx + 1][0];
+          anim.liftT = 0;
+          const dist = Math.hypot(
+            anim.liftTo[0] - anim.liftFrom[0],
+            anim.liftTo[1] - anim.liftFrom[1]
+          );
+          anim.liftDur = Math.min(1400, Math.max(500, dist * 6));
+        } else {
+          // Étape terminée
+          anim.playing = false;
+          anim.ended = true;
+          $("#btn-playpause").textContent = "▶️";
+          speak("À toi !");
+        }
+      }
+    } else if (anim.mode === "lift") {
+      anim.liftT += dt;
+      if (anim.liftT >= anim.liftDur) {
+        // Crayon posé : on attaque le coup de crayon suivant
+        anim.strokeIdx++;
+        anim.idx = 0;
+        anim.mode = "draw";
+        anim.speed = strokeSpeed(anim.strokes[anim.strokeIdx]);
+      }
     }
   }
   drawDemo(t);
@@ -640,10 +715,12 @@ function prepareStep(withIntro) {
   $("#step-label").textContent = "Étape " + (state.step + 1) + " / " + ex.steps.length;
   $("#step-text").textContent = st.text;
   renderDots();
-  anim.pts = samplePath(st.path);
+  anim.strokes = sampleStrokes(st.path);
+  anim.strokeIdx = 0;
   anim.idx = 0;
+  anim.mode = "draw";
   anim.ended = false;
-  anim.speed = anim.pts.length / Math.min(6000, Math.max(2200, anim.pts.length * 14));
+  anim.speed = strokeSpeed(anim.strokes[0]);
   $("#btn-playpause").textContent = "⏸️";
   speak((withIntro ? ex.intro + " " : "") + st.audio);
   stepTimer = setTimeout(() => { anim.playing = true; anim.lastT = performance.now(); }, 900);
@@ -729,12 +806,13 @@ function finishExercise() {
   sctx.save();
   sctx.scale(sc.width / 200, sc.height / 200);
   ex.steps.forEach(s => {
-    const pts = samplePath(s.path);
     sctx.strokeStyle = ex.color; sctx.lineWidth = 4;
     sctx.lineCap = "round"; sctx.lineJoin = "round";
-    sctx.beginPath();
-    pts.forEach((p, i) => i ? sctx.lineTo(p[0], p[1]) : sctx.moveTo(p[0], p[1]));
-    sctx.stroke();
+    sampleStrokes(s.path).forEach(pts => {
+      sctx.beginPath();
+      pts.forEach((p, i) => i ? sctx.lineTo(p[0], p[1]) : sctx.moveTo(p[0], p[1]));
+      sctx.stroke();
+    });
   });
   sctx.restore();
   showScreen("screen-success");
@@ -792,7 +870,10 @@ $("#btn-next").addEventListener("click", () => {
   if (idx < list.length - 1) openExercise(list[idx + 1]);
 });
 $("#btn-playpause").addEventListener("click", () => {
-  if (anim.ended) { anim.idx = 0; anim.ended = false; }
+  if (anim.ended) {
+    anim.strokeIdx = 0; anim.idx = 0; anim.mode = "draw"; anim.ended = false;
+    anim.speed = strokeSpeed(anim.strokes[0]);
+  }
   anim.playing = !anim.playing;
   anim.lastT = performance.now();
   $("#btn-playpause").textContent = anim.playing ? "⏸️" : "▶️";
