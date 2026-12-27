@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#fff8f0">
+  <title>Mon monde de monstres — Les Petits Artistes</title>
+  <link rel="stylesheet" href="monstres.css">
+  <script src="monstres.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="icon-button" href="index.html" aria-label="Retour aux Petits Artistes">←</a>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">👾</span>
+        <div>
+          <h1>Mon monde de monstres</h1>
+          <p>Je dessine, je crée, je m’amuse !</p>
+        </div>
+      </div>
+      <button class="icon-button" id="sound-toggle" type="button" aria-label="Couper la voix" aria-pressed="true">🔊</button>
+    </header>
+
+    <main>
+      <section id="home-screen" class="screen active" aria-labelledby="home-title">
+        <div class="home-card">
+          <svg class="home-mascot" viewBox="0 0 240 210" role="img" aria-label="Un monstre violet souriant">
+            <path d="M65 62 48 25l38 25M175 62l17-37-38 25" fill="#ffd166" stroke="#264653" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="35" y="48" width="170" height="140" rx="65" fill="#9b5de5" stroke="#264653" stroke-width="6"/>
+            <circle cx="88" cy="105" r="18" fill="white"/>
+            <circle cx="152" cy="105" r="18" fill="white"/>
+            <circle cx="92" cy="109" r="7" fill="#264653"/>
+            <circle cx="148" cy="109" r="7" fill="#264653"/>
+            <path d="M82 145q38 35 76 0" fill="none" stroke="#264653" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="65" cy="135" r="10" fill="#f15bb5" opacity=".65"/>
+            <circle cx="175" cy="135" r="10" fill="#f15bb5" opacity=".65"/>
+            <path d="M62 184v14M178 184v14" stroke="#264653" stroke-width="12" stroke-linecap="round"/>
+          </svg>
+          <h2 id="home-title">Bienvenue dans ton monde !</h2>
+          <p class="home-intro">Dessine un monstre rigolo, regarde-le prendre vie et construis-lui une maison.</p>
+          <div class="home-actions">
+            <button class="button button-primary button-big" id="home-draw" type="button"><span aria-hidden="true">✏️</span> Dessiner un monstre</button>
+            <button class="button button-secondary button-big" id="home-world" type="button"><span aria-hidden="true">🌳</span> Voir mon monde</button>
+          </div>
+          <p class="save-summary" id="home-summary">Ton monde est prêt à être inventé.</p>
+          <div class="safety-badges" aria-label="Garanties du jeu">
+            <span>✓ Seul sur l’appareil</span>
+            <span>✓ Aucun chat</span>
+            <span>✓ Aucune publicité</span>
+          </div>
+          <details class="parent-zone">
+            <summary>Pour les grands</summary>
+            <p>Le jeu ne contient aucun compte, achat, chat, lien externe ou contenu effrayant. Les dessins et les constructions sont enregistrés uniquement dans ce navigateur, sur cet appareil. La voix utilise les voix installées sur l’appareil.</p>
+            <button class="button button-quiet" id="reset-world" type="button">Effacer les monstres et les enclos</button>
+          </details>
+        </div>
+      </section>
+
+      <section id="draw-screen" class="screen" aria-labelledby="draw-title">
+        <div class="section-heading">
+          <button class="button button-quiet" id="draw-back" type="button">← Accueil</button>
+          <div>
+            <h2 id="draw-title">Dessine ton monstre</h2>
+            <p>Choisis une couleur, puis glisse ton doigt ou ta souris.</p>
+          </div>
+          <button class="icon-button" id="listen-draw" type="button" aria-label="Écouter la consigne">🔈</button>
+        </div>
+
+        <div class="drawing-layout">
+          <div class="paper-wrap">
+            <canvas id="draw-canvas" width="600" height="500" aria-label="Feuille pour dessiner le monstre"></canvas>
+            <div class="paper-hint" id="paper-hint" aria-hidden="true"><span>✏️</span> Dessine ici !</div>
+          </div>
+
+          <aside class="toolbox" aria-label="Boîte à outils de dessin">
+            <section class="tool-section">
+              <h3>Couleurs</h3>
+              <div class="color-palette" id="color-palette"></div>
+            </section>
+            <section class="tool-section">
+              <h3>Outil</h3>
+              <div class="tool-row">
+                <button class="tool-button selected" type="button" data-tool="brush" aria-pressed="true"><span aria-hidden="true">✏️</span><small>Crayon</small></button>
+                <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false"><span aria-hidden="true">🧽</span><small>Gomme</small></button>
+              </div>
+            </section>
+            <section class="tool-section">
+              <h3>Taille</h3>
+              <div class="size-row" id="size-palette">
+                <button class="size-button" type="button" data-size="10" aria-label="Trait fin" aria-pressed="false"><span class="size-dot small"></span></button>
+                <button class="size-button selected" type="button" data-size="18" aria-label="Trait moyen" aria-pressed="true"><span class="size-dot medium"></span></button>
+                <button class="size-button" type="button" data-size="30" aria-label="Trait épais" aria-pressed="false"><span class="size-dot large"></span></button>
+              </div>
+            </section>
+            <section class="tool-section tool-actions">
+              <button class="tool-button wide" id="undo-drawing" type="button"><span aria-hidden="true">↶</span><small>Annuler</small></button>
+              <button class="tool-button wide" id="clear-drawing" type="button"><span aria-hidden="true">🗑️</span><small>Effacer</small></button>
+            </section>
+          </aside>
+        </div>
+
+        <div class="draw-actions">
+          <label class="name-field" for="monster-name">Son petit nom <span>(facultatif)</span>
+            <input id="monster-name" type="text" maxlength="20" autocomplete="off" placeholder="Ex. Bloubi">
+          </label>
+          <button class="button button-primary button-big" id="materialize-monster" type="button"><span aria-hidden="true">✨</span> Donner vie !</button>
+        </div>
+        <p class="status-message" id="draw-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="world-screen" class="screen" aria-labelledby="world-title">
+        <div class="section-heading world-heading">
+          <button class="button button-quiet" id="world-back" type="button">← Accueil</button>
+          <div>
+            <h2 id="world-title">La prairie des monstres</h2>
+            <p id="world-help">Glisse un monstre pour le déplacer. Touche un cadenas pour ouvrir ou fermer.</p>
+          </div>
+          <button class="icon-button" id="listen-world" type="button" aria-label="Écouter la consigne">🔈</button>
+        </div>
+
+        <div class="world-toolbar" role="toolbar" aria-label="Outils du monde">
+          <button class="button button-primary" id="add-monster" type="button">➕ Nouveau monstre</button>
+          <div class="environment-switch" role="group" aria-label="Choisir un environnement">
+            <button class="button environment-button selected" type="button" data-world="meadow" aria-pressed="true">🌼 Prairie</button>
+            <button class="button environment-button" type="button" data-world="corridors" aria-pressed="false">🧱 Couloirs</button>
+          </div>
+          <button class="button button-secondary" id="build-pen" type="button" aria-pressed="false">🏗️ Construire</button>
+          <button class="button button-accent" id="lock-all" type="button">🔒 Fermer tout</button>
+        </div>
+
+        <div class="world-wrap">
+          <canvas id="world-canvas" width="1000" height="640" aria-label="Monde où vivent les monstres dessinés"></canvas>
+          <div class="empty-world" id="empty-world">
+            <span aria-hidden="true">👾</span>
+            <strong>Ton monde t’attend !</strong>
+            <small>Appuie sur « Nouveau monstre » pour commencer.</small>
+          </div>
+        </div>
+        <p class="status-message" id="world-message" role="status" aria-live="polite"></p>
+        <div class="world-legend" aria-hidden="true">
+          <span>✋ Glisser = déplacer</span>
+          <span>🔒 Toucher le cadenas = ouvrir / fermer</span>
+          <span>🏗️ Construire = glisser un rectangle</span>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="celebration" aria-hidden="true"></div>
+</body>
+</html>

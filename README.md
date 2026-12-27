@@ -1,9 +1,11 @@
 # Les Petits Artistes
 
-Application web de **démonstration de dessin** pour jeune enfant (dès 5 ans) :
-l'application **montre** chaque tracé étape par étape (crayon animé + consignes
-audio en français), et l'enfant **reproduit sur papier avec un vrai crayon**.
-Pensée pour développer la préhension et le graphisme, avec un mode gaucher.
+Application web de **dessin et de jeu créatif** pour jeune enfant (dès 5 ans).
+Une première activité **montre** chaque tracé étape par étape (crayon animé +
+consignes audio en français), et l'enfant **reproduit sur papier avec un vrai
+crayon**. Un second mode permet de dessiner des monstres, de les voir prendre
+vie et de construire leur monde. Le tout est pensé pour être simple, rassurant
+et utilisable seul, avec un mode gaucher pour les démonstrations.
 
 ## Utilisation
 
@@ -38,6 +40,39 @@ Les modèles sont dessinés d'après les images fournies par la famille,
 simplifiés en tracés adaptés à un enfant de 5 ans. Les derniers-nés
 (maison, champignon, P'tit Loup, nature) sont les plus fidèles et comptent
 plus d'étapes, à faire à son rythme avec les boutons Pause et Replay.
+
+## Mon monde de monstres
+
+Ouvrir `monstres.html`, ou choisir **« Mon monde de monstres »** sur l'accueil.
+
+1. **Dessiner** avec le crayon ou la gomme, neuf couleurs, trois tailles de
+   trait et un bouton Annuler. La boîte à outils reste à droite de la feuille.
+2. **Donner vie** recadre le dessin et le transforme en personnage animé. Le
+   enfant peut donner un petit nom au monstre et en créer plusieurs.
+3. **Explorer** la prairie ou les couloirs. Les monstres se déplacent
+   doucement et peuvent être glissés au doigt ou à la souris.
+4. **Construire** un enclos en glissant un grand rectangle. Toucher son
+   cadenas ouvre ou ferme la porte. Les clôtures et les portes fermées bloquent
+   réellement les déplacements ; le bouton « Fermer tout » est aussi disponible.
+
+Ce mode ne contient **ni compte, ni chat, ni publicité, ni achat, ni lien
+externe, ni combat ou contenu effrayant**. Il ne fait aucune requête réseau.
+Les fichiers peuvent être ouverts localement sans connexion. Les dessins, les
+positions et les enclos sont sauvegardés dans le `localStorage` du navigateur,
+sur l'appareil uniquement. La zone « Pour les grands » permet de tout effacer.
+La voix et les petits sons peuvent être coupés avec le bouton 🔊.
+
+## Vérification
+
+Aucune dépendance n'est nécessaire. Avec Node.js 22 ou plus récent :
+
+```bash
+node --check monstres.js
+node --test tests/monstres.test.js
+```
+
+Les tests couvrent les collisions, les portes ouvertes et verrouillées, les
+murs des couloirs et la validation de la construction des enclos.
 
 ## Réglages
 
