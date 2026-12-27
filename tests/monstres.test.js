@@ -75,3 +75,49 @@ test("les positions de départ des couloirs sont libres", () => {
     assert.equal(game.isPositionValid(x, y, game.MONSTER_RADIUS, "corridors", []), true, `position ${x},${y}`);
   });
 });
+
+test("les rochers de la prairie bloquent les monstres et les constructions", () => {
+  const rock = game.ARCADE_OBSTACLES.meadow[0];
+  assert.equal(game.isPositionValid(rock.x + rock.w / 2, rock.y + rock.h / 2, 24, "meadow", []), false);
+  assert.equal(game.isPositionValid(rock.x - 50, rock.y + rock.h / 2, 24, "meadow", []), true);
+  const candidate = { id: "sur-rocher", world: "meadow", x: rock.x - 20, y: rock.y - 20, w: 140, h: 120, locked: false };
+  assert.equal(game.penPlacementValid(candidate, [], "meadow"), false);
+});
+
+test("une étoile est ramassée une seule fois", () => {
+  const star = game.ARCADE_STARS.meadow[0];
+  assert.equal(game.starAtPosition(star.x, star.y, "meadow", []).id, star.id);
+  assert.equal(game.starAtPosition(star.x, star.y, "meadow", [star.id]), null);
+  assert.equal(game.starAtPosition(star.x + 100, star.y + 100, "meadow", []), null);
+});
+
+test("un tapis-ressort détecte le monstre à distance de sécurité", () => {
+  const trap = game.ARCADE_TRAPS.meadow[0];
+  assert.equal(game.trapAtPosition(trap.x, trap.y, "meadow").id, trap.id);
+  assert.equal(game.trapAtPosition(trap.x + trap.r + game.MONSTER_RADIUS + 2, trap.y, "meadow"), null);
+});
+
+test("chaque monde propose cinq étoiles accessibles", () => {
+  ["meadow", "corridors"].forEach(world => {
+    const stars = game.starsForWorld(world);
+    assert.equal(stars.length, 5);
+    stars.forEach(star => {
+      assert.equal(game.isPositionValid(star.x, star.y, game.MONSTER_RADIUS, world, []), true, star.id);
+    });
+  });
+});
+
+test("chaque tapis-ressort est sur un emplacement accessible", () => {
+  ["meadow", "corridors"].forEach(world => {
+    game.trapsForWorld(world).forEach(trap => {
+      assert.equal(game.isPositionValid(trap.x, trap.y, game.MONSTER_RADIUS, world, []), true, trap.id);
+    });
+  });
+});
+
+test("les positions de départ de la prairie restent libres", () => {
+  const spawns = [[120, 120], [880, 120], [120, 520], [880, 520], [500, 120], [500, 520], [500, 320]];
+  spawns.forEach(([x, y]) => {
+    assert.equal(game.isPositionValid(x, y, game.MONSTER_RADIUS, "meadow", []), true, `position ${x},${y}`);
+  });
+});

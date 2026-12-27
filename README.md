@@ -49,17 +49,26 @@ Ouvrir `monstres.html`, ou choisir **« Mon monde de monstres »** sur l'accueil
    trait et un bouton Annuler. La boîte à outils reste à droite de la feuille.
 2. **Donner vie** recadre le dessin et le transforme en personnage animé. Le
    enfant peut donner un petit nom au monstre et en créer plusieurs.
-3. **Explorer** la prairie ou les couloirs. Les monstres se déplacent
-   doucement et peuvent être glissés au doigt ou à la souris.
+3. **Explorer en 3D** la prairie ou les couloirs. Le moteur WebGL maison donne
+   du relief au sol, aux murs, aux rochers et aux clôtures, sans bibliothèque
+   externe. Les monstres se déplacent doucement et peuvent être glissés au
+   doigt ou à la souris. Une vue 2D de secours reste disponible si WebGL est
+   désactivé.
 4. **Construire** un enclos en glissant un grand rectangle. Toucher son
    cadenas ouvre ou ferme la porte. Les clôtures et les portes fermées bloquent
    réellement les déplacements ; le bouton « Fermer tout » est aussi disponible.
+5. **Jouer à l’arcade** en ramassant cinq étoiles dans chaque terrain. Les
+   rochers sont des obstacles ; les tapis-ressorts projettent doucement les
+   monstres vers un côté libre avec un « boing », sans blessure ni perte de
+   points. Après le niveau, « Rejouer » replace les monstres au départ et fait
+   réapparaître les étoiles.
 
 Ce mode ne contient **ni compte, ni chat, ni publicité, ni achat, ni lien
 externe, ni combat ou contenu effrayant**. Il ne fait aucune requête réseau.
 Les fichiers peuvent être ouverts localement sans connexion. Les dessins, les
-positions et les enclos sont sauvegardés dans le `localStorage` du navigateur,
-sur l'appareil uniquement. La zone « Pour les grands » permet de tout effacer.
+positions, les enclos et les étoiles sont sauvegardés dans le `localStorage` du
+navigateur, sur l'appareil uniquement. La zone « Pour les grands » permet de
+tout effacer.
 La voix et les petits sons peuvent être coupés avec le bouton 🔊.
 
 ## Vérification
@@ -68,11 +77,13 @@ Aucune dépendance n'est nécessaire. Avec Node.js 22 ou plus récent :
 
 ```bash
 node --check monstres.js
-node --test tests/monstres.test.js
+node --check monde3d.js
+node --test
 ```
 
-Les tests couvrent les collisions, les portes ouvertes et verrouillées, les
-murs des couloirs et la validation de la construction des enclos.
+Les 22 tests couvrent les collisions, les portes ouvertes et verrouillées, les
+murs et les rochers, les étoiles, les ressorts, la construction des enclos et
+les conversions de coordonnées de la caméra 3D.
 
 Ces commandes sont aussi exécutées automatiquement par GitHub Actions sur
 chaque pull request et à chaque modification de `main`. Le robot est défini

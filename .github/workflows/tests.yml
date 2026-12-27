@@ -23,6 +23,6 @@ jobs:
         with:
           node-version: 22
       - name: Vérifier la syntaxe
-        run: node --check monstres.js
+        run: node --check monstres.js && node --check monde3d.js
       - name: Exécuter les tests
-        run: node --test tests/monstres.test.js
+        run: node --test

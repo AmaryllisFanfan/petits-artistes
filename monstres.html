@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#fff8f0">
   <title>Mon monde de monstres — Les Petits Artistes</title>
   <link rel="stylesheet" href="monstres.css">
+  <script src="monde3d.js" defer></script>
   <script src="monstres.js" defer></script>
 </head>
 <body>
@@ -38,7 +39,7 @@
             <path d="M62 184v14M178 184v14" stroke="#264653" stroke-width="12" stroke-linecap="round"/>
           </svg>
           <h2 id="home-title">Bienvenue dans ton monde !</h2>
-          <p class="home-intro">Dessine un monstre rigolo, regarde-le prendre vie et construis-lui une maison.</p>
+          <p class="home-intro">Dessine un monstre rigolo, explore son monde en 3D, construis-lui une maison et ramasse les étoiles !</p>
           <div class="home-actions">
             <button class="button button-primary button-big" id="home-draw" type="button"><span aria-hidden="true">✏️</span> Dessiner un monstre</button>
             <button class="button button-secondary button-big" id="home-world" type="button"><span aria-hidden="true">🌳</span> Voir mon monde</button>
@@ -129,8 +130,15 @@
           <button class="button button-accent" id="lock-all" type="button">🔒 Fermer tout</button>
         </div>
 
+        <div class="arcade-bar" aria-label="Défi d’arcade">
+          <span class="arcade-score">⭐ <strong id="star-count">0 / 5</strong></span>
+          <span id="arcade-goal">Ramasse les étoiles avec tes monstres !</span>
+          <button class="button button-accent" id="replay-level" type="button" hidden>🔁 Rejouer</button>
+          <span class="view-label" id="view-label">🧊 Vue 3D</span>
+        </div>
+
         <div class="world-wrap">
-          <canvas id="world-canvas" width="1000" height="640" aria-label="Monde où vivent les monstres dessinés"></canvas>
+          <canvas id="world-canvas" width="1000" height="640" aria-label="Monde en 3D où vivent les monstres dessinés"></canvas>
           <div class="empty-world" id="empty-world">
             <span aria-hidden="true">👾</span>
             <strong>Ton monde t’attend !</strong>
@@ -142,6 +150,9 @@
           <span>✋ Glisser = déplacer</span>
           <span>🔒 Toucher le cadenas = ouvrir / fermer</span>
           <span>🏗️ Construire = glisser un rectangle</span>
+          <span>⭐ Ramasser les étoiles</span>
+          <span>🪨 Éviter les rochers</span>
+          <span>〰️ Les tapis-ressorts font « boing »</span>
         </div>
       </section>
     </main>

@@ -16,6 +16,47 @@
     { x: 752, y: 140, w: 28, h: 180 },
     { x: 360, y: 470, w: 280, h: 28 }
   ];
+  const ARCADE_OBSTACLES = {
+    meadow: [
+      { x: 450, y: 160, w: 70, h: 55 },
+      { x: 650, y: 170, w: 80, h: 60 },
+      { x: 220, y: 480, w: 70, h: 55 },
+      { x: 720, y: 470, w: 70, h: 60 }
+    ],
+    corridors: [
+      { x: 100, y: 300, w: 60, h: 50 },
+      { x: 840, y: 380, w: 60, h: 50 },
+      { x: 650, y: 540, w: 60, h: 45 }
+    ]
+  };
+  const ARCADE_STARS = {
+    meadow: [
+      { id: "meadow-star-1", x: 560, y: 260 },
+      { id: "meadow-star-2", x: 160, y: 330 },
+      { id: "meadow-star-3", x: 840, y: 330 },
+      { id: "meadow-star-4", x: 840, y: 560 },
+      { id: "meadow-star-5", x: 160, y: 440 }
+    ],
+    corridors: [
+      { id: "corridors-star-1", x: 120, y: 220 },
+      { id: "corridors-star-2", x: 350, y: 180 },
+      { id: "corridors-star-3", x: 650, y: 180 },
+      { id: "corridors-star-4", x: 880, y: 220 },
+      { id: "corridors-star-5", x: 500, y: 440 }
+    ]
+  };
+  const ARCADE_TRAPS = {
+    meadow: [
+      { id: "meadow-spring-1", x: 350, y: 300, r: 42 },
+      { id: "meadow-spring-2", x: 760, y: 320, r: 42 },
+      { id: "meadow-spring-3", x: 400, y: 100, r: 42 }
+    ],
+    corridors: [
+      { id: "corridors-spring-1", x: 320, y: 400, r: 42 },
+      { id: "corridors-spring-2", x: 680, y: 400, r: 42 },
+      { id: "corridors-spring-3", x: 500, y: 250, r: 42 }
+    ]
+  };
   const SPAWNS = {
     meadow: [
       { x: 120, y: 120 },
@@ -94,12 +135,38 @@
     return rects;
   }
 
+  function obstaclesForWorld(world, walls) {
+    const base = walls || (world === "corridors" ? CORRIDOR_WALLS : []);
+    return base.concat(ARCADE_OBSTACLES[world] || []);
+  }
+
+  function starsForWorld(world) {
+    return ARCADE_STARS[world] || [];
+  }
+
+  function trapsForWorld(world) {
+    return ARCADE_TRAPS[world] || [];
+  }
+
+  function starAtPosition(x, y, world, collectedStars) {
+    const collected = collectedStars || [];
+    return starsForWorld(world).find(star => {
+      return !collected.includes(star.id) && Math.hypot(x - star.x, y - star.y) < 42;
+    }) || null;
+  }
+
+  function trapAtPosition(x, y, world) {
+    return trapsForWorld(world).find(trap => {
+      return Math.hypot(x - trap.x, y - trap.y) < trap.r + MONSTER_RADIUS;
+    }) || null;
+  }
+
   function isPositionValid(x, y, radius, world, pens, walls) {
     if (x - radius < WORLD_MARGIN || x + radius > WORLD_WIDTH - WORLD_MARGIN ||
         y - radius < WORLD_MARGIN || y + radius > WORLD_HEIGHT - WORLD_MARGIN) {
       return false;
     }
-    const obstacles = world === "corridors" ? (walls || CORRIDOR_WALLS) : [];
+    const obstacles = obstaclesForWorld(world, walls);
     if (obstacles.some(rect => circleIntersectsRect(x, y, radius, rect))) {
       return false;
     }
@@ -118,7 +185,7 @@
         pen.y + pen.h > WORLD_HEIGHT - WORLD_MARGIN) {
       return false;
     }
-    const obstacles = world === "corridors" ? (walls || CORRIDOR_WALLS) : [];
+    const obstacles = obstaclesForWorld(world, walls);
     if (obstacles.some(rect => rectanglesOverlap(pen, rect, 10))) {
       return false;
     }
@@ -144,12 +211,20 @@
       WORLD_MARGIN,
       MONSTER_RADIUS,
       CORRIDOR_WALLS,
+      ARCADE_OBSTACLES,
+      ARCADE_STARS,
+      ARCADE_TRAPS,
       clamp,
       normalizeRect,
       circleIntersectsRect,
       rectanglesOverlap,
       gateMetrics,
       getFenceRects,
+      obstaclesForWorld,
+      starsForWorld,
+      trapsForWorld,
+      starAtPosition,
+      trapAtPosition,
       isPositionValid,
       penPlacementValid
     };
@@ -162,7 +237,9 @@
     const drawCanvas = $("#draw-canvas");
     const drawContext = drawCanvas.getContext("2d", { willReadFrequently: true });
     const worldCanvas = $("#world-canvas");
-    const worldContext = worldCanvas.getContext("2d");
+    const world3D = window.MonsterWorld3D ? window.MonsterWorld3D.create(worldCanvas) : null;
+    const worldContext = world3D ? null : worldCanvas.getContext("2d");
+    worldCanvas.dataset.rendering = world3D ? "3d" : "2d";
     const colors = [
       { value: "#264653", name: "noir" },
       { value: "#ef476f", name: "rose" },
@@ -193,13 +270,14 @@
       dragOrigin: null,
       images: new Map(),
       motions: new Map(),
+      trapCooldowns: new Map(),
       lastFrame: 0,
       audioContext: null
     };
     let state = freshState();
 
     function freshState() {
-      return { version: 1, currentWorld: "meadow", monsters: [], pens: [] };
+      return { version: 1, currentWorld: "meadow", monsters: [], pens: [], collectedStars: [] };
     }
 
     function loadState() {
@@ -214,6 +292,10 @@
         }
         const loaded = freshState();
         loaded.currentWorld = data.currentWorld === "corridors" ? "corridors" : "meadow";
+        const validStarIds = new Set(Object.values(ARCADE_STARS).flat().map(star => star.id));
+        loaded.collectedStars = (Array.isArray(data.collectedStars) ? data.collectedStars : []).filter((id, index, ids) => {
+          return typeof id === "string" && validStarIds.has(id) && ids.indexOf(id) === index;
+        });
         loaded.monsters = (Array.isArray(data.monsters) ? data.monsters : []).filter(monster => {
           return monster && typeof monster.id === "string" &&
             typeof monster.image === "string" && monster.image.startsWith("data:image/png;base64,");
@@ -351,8 +433,9 @@
       const monsterText = monsterCount === 0 ? "Aucun monstre pour le moment" :
         monsterCount + (monsterCount === 1 ? " monstre dessiné" : " monstres dessinés");
       const penText = penCount === 0 ? "" : " · " + penCount + (penCount === 1 ? " enclos" : " enclos");
-      $("#home-summary").textContent = monsterCount === 0 && penCount === 0 ?
-        "Ton monde est prêt à être inventé." : monsterText + penText + " · sauvé sur cet appareil";
+      const starText = state.collectedStars.length === 0 ? "" : " · ⭐ " + state.collectedStars.length;
+      $("#home-summary").textContent = monsterCount === 0 && penCount === 0 && state.collectedStars.length === 0 ?
+        "Ton monde est prêt à être inventé." : monsterText + penText + starText + " · sauvé sur cet appareil";
     }
 
     function goHome() {
@@ -384,6 +467,16 @@
         x: (event.clientX - rect.left) * canvas.width / rect.width,
         y: (event.clientY - rect.top) * canvas.height / rect.height
       };
+    }
+
+    function worldPoint(event) {
+      if (world3D) {
+        const point = world3D.screenToWorld(event.clientX, event.clientY);
+        if (point) {
+          return point;
+        }
+      }
+      return canvasPoint(worldCanvas, event);
     }
 
     function drawSegment(from, to) {
@@ -564,6 +657,102 @@
       speak(monster.name + " prend vie ! Bravo !");
     }
 
+    function collectedStarCount(world) {
+      const ids = starsForWorld(world).map(star => star.id);
+      return state.collectedStars.filter(id => ids.includes(id)).length;
+    }
+
+    function updateArcadeUI() {
+      const total = starsForWorld(state.currentWorld).length;
+      const count = collectedStarCount(state.currentWorld);
+      const complete = count === total;
+      $("#star-count").textContent = count + " / " + total;
+      $("#arcade-goal").textContent = complete ?
+        "Niveau terminé ! Tu as ramassé toutes les étoiles." :
+        "Ramasse les étoiles avec tes monstres. Évite les rochers et amuse-toi avec les ressorts !";
+      $("#replay-level").hidden = !complete;
+      $("#view-label").textContent = world3D ? "🧊 Vue 3D" : "🗺️ Vue 2D de secours";
+    }
+
+    function replayLevel() {
+      const ids = starsForWorld(state.currentWorld).map(star => star.id);
+      state.collectedStars = state.collectedStars.filter(id => !ids.includes(id));
+      state.monsters.forEach(monster => {
+        const others = state.monsters.filter(other => other.id !== monster.id);
+        monster.positions[state.currentWorld] = findSpawn(state.currentWorld, others);
+      });
+      runtime.trapCooldowns.clear();
+      runtime.motions.clear();
+      saveState();
+      updateArcadeUI();
+      $("#world-message").textContent = "Les étoiles sont revenues et les monstres retournent au départ. À toi de rejouer !";
+      speak("Les étoiles sont revenues et les monstres retournent au départ. À toi de rejouer !");
+      playNotes([523.25, 659.25, 783.99]);
+    }
+
+    function collectArcadeStar(position) {
+      const star = starAtPosition(position.x, position.y, state.currentWorld, state.collectedStars);
+      if (!star) {
+        return;
+      }
+      state.collectedStars.push(star.id);
+      saveState();
+      updateArcadeUI();
+      celebrate();
+      playNotes([659.25, 783.99, 1046.5]);
+      const count = collectedStarCount(state.currentWorld);
+      const total = starsForWorld(state.currentWorld).length;
+      if (count === total) {
+        $("#world-message").textContent = "Niveau terminé ! Toutes les étoiles sont ramassées !";
+        speak("Bravo ! Niveau terminé ! Tu as ramassé toutes les étoiles !");
+      } else {
+        $("#world-message").textContent = "Une étoile ! Encore " + (total - count) + " à trouver.";
+        speak("Une étoile ! Bravo !");
+      }
+    }
+
+    function triggerTrap(monster, position, previous, motion, time) {
+      const trap = trapAtPosition(position.x, position.y, state.currentWorld);
+      if (!trap) {
+        return false;
+      }
+      const key = monster.id + ":" + state.currentWorld + ":" + trap.id;
+      const lastTrigger = runtime.trapCooldowns.get(key);
+      if (lastTrigger !== undefined && time - lastTrigger < 1800) {
+        return false;
+      }
+      runtime.trapCooldowns.set(key, time);
+      let dx = position.x - trap.x;
+      let dy = position.y - trap.y;
+      if (Math.hypot(dx, dy) < 0.001) {
+        dx = -motion.dx;
+        dy = -motion.dy;
+      }
+      const baseAngle = Math.atan2(dy, dx);
+      const distance = trap.r + MONSTER_RADIUS + 18;
+      const angles = [0, Math.PI / 2, -Math.PI / 2, Math.PI, Math.PI / 4, -Math.PI / 4];
+      const target = angles.map(offset => {
+        const angle = baseAngle + offset;
+        return {
+          x: trap.x + Math.cos(angle) * distance,
+          y: trap.y + Math.sin(angle) * distance
+        };
+      }).find(point => isPositionValid(point.x, point.y, MONSTER_RADIUS, state.currentWorld, currentPens()));
+      if (target) {
+        position.x = target.x;
+        position.y = target.y;
+      } else {
+        position.x = previous.x;
+        position.y = previous.y;
+      }
+      motion.dx *= -1;
+      motion.dy *= -1;
+      motion.nextTurn = time + 900;
+      $("#world-message").textContent = "Boing ! Le tapis-ressort a fait rebondir " + monster.name + ".";
+      playNotes([392, 523.25]);
+      return true;
+    }
+
     function updateWorldUI() {
       const corridor = state.currentWorld === "corridors";
       $("#world-title").textContent = corridor ? "Les couloirs des monstres" : "La prairie des monstres";
@@ -585,6 +774,7 @@
       lockButton.textContent = allLocked ? "🔓 Ouvrir tout" : "🔒 Fermer tout";
       $("#empty-world").classList.toggle("visible", state.monsters.length === 0 && !runtime.buildMode);
       worldCanvas.style.cursor = runtime.buildMode ? "crosshair" : "default";
+      updateArcadeUI();
     }
 
     function setBuildMode(enabled) {
@@ -780,6 +970,7 @@
           return;
         }
         const position = monster.positions[state.currentWorld];
+        const previous = { x: position.x, y: position.y };
         const motion = motionFor(monster, time);
         const nextX = position.x + motion.dx * motion.speed * delta;
         if (isPositionValid(nextX, position.y, MONSTER_RADIUS, state.currentWorld, currentPens())) {
@@ -795,6 +986,10 @@
           motion.dy *= -1;
           motion.nextTurn = time + 700;
         }
+        if (triggerTrap(monster, position, previous, motion, time)) {
+          return;
+        }
+        collectArcadeStar(position);
       });
     }
 
@@ -896,6 +1091,77 @@
       context.stroke();
     }
 
+    function starPath(context, x, y, outerRadius, innerRadius) {
+      context.beginPath();
+      for (let point = 0; point < 10; point += 1) {
+        const radius = point % 2 === 0 ? outerRadius : innerRadius;
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (point === 0) {
+          context.moveTo(px, py);
+        } else {
+          context.lineTo(px, py);
+        }
+      }
+      context.closePath();
+    }
+
+    function drawArcade(context, time) {
+      const world = state.currentWorld;
+      (ARCADE_OBSTACLES[world] || []).forEach(rect => {
+        context.fillStyle = "rgba(38,70,83,0.18)";
+        roundedRectPath(context, rect.x + 5, rect.y + 7, rect.w, rect.h, 18);
+        context.fill();
+        context.fillStyle = "#8999a3";
+        roundedRectPath(context, rect.x, rect.y, rect.w, rect.h, 18);
+        context.fill();
+        context.strokeStyle = "#5f707b";
+        context.lineWidth = 3;
+        context.stroke();
+        context.fillStyle = "rgba(255,255,255,0.28)";
+        roundedRectPath(context, rect.x + 12, rect.y + 9, rect.w * 0.45, 12, 6);
+        context.fill();
+      });
+      trapsForWorld(world).forEach(trap => {
+        context.fillStyle = "#ffd166";
+        context.strokeStyle = "#e76f51";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.arc(trap.x, trap.y, trap.r, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.strokeStyle = "#9b5de5";
+        context.lineWidth = 5;
+        context.beginPath();
+        for (let index = 0; index <= 24; index += 1) {
+          const angle = index * Math.PI * 2 / 12;
+          const radius = 5 + index * 1.1;
+          const x = trap.x + Math.cos(angle) * radius;
+          const y = trap.y + Math.sin(angle) * radius;
+          if (index === 0) {
+            context.moveTo(x, y);
+          } else {
+            context.lineTo(x, y);
+          }
+        }
+        context.stroke();
+      });
+      starsForWorld(world).filter(star => !state.collectedStars.includes(star.id)).forEach((star, index) => {
+        const bob = Math.sin(time / 280 + index) * 5;
+        context.fillStyle = "rgba(38,70,83,0.16)";
+        context.beginPath();
+        context.ellipse(star.x, star.y + 20, 18, 7, 0, 0, Math.PI * 2);
+        context.fill();
+        starPath(context, star.x, star.y - 8 + bob, 23, 10);
+        context.fillStyle = "#ffd166";
+        context.fill();
+        context.strokeStyle = "#d98b16";
+        context.lineWidth = 3;
+        context.stroke();
+      });
+    }
+
     function drawPen(context, pen) {
       getFenceRects(pen).forEach(rect => {
         context.fillStyle = "rgba(38,70,83,0.16)";
@@ -992,12 +1258,42 @@
     }
 
     function drawWorld(time) {
+      if (world3D) {
+        const buildPreview = runtime.buildMode && runtime.buildStart && runtime.buildCurrent ? normalizeRect(
+          runtime.buildStart.x,
+          runtime.buildStart.y,
+          runtime.buildCurrent.x,
+          runtime.buildCurrent.y
+        ) : null;
+        world3D.render({
+          world: state.currentWorld,
+          time: time,
+          walls: state.currentWorld === "corridors" ? CORRIDOR_WALLS : [],
+          obstacles: ARCADE_OBSTACLES[state.currentWorld] || [],
+          traps: trapsForWorld(state.currentWorld),
+          stars: starsForWorld(state.currentWorld).filter(star => !state.collectedStars.includes(star.id)),
+          pens: currentPens().map(pen => Object.assign({}, pen, {
+            fences: getFenceRects(pen),
+            gate: gateMetrics(pen)
+          })),
+          monsters: state.monsters.map(monster => ({
+            id: monster.id,
+            name: monster.name,
+            image: monster.image,
+            position: monster.positions[state.currentWorld],
+            dragged: monster.id === runtime.draggedId
+          })),
+          buildPreview: buildPreview
+        });
+        return;
+      }
       worldContext.clearRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
       if (state.currentWorld === "corridors") {
         drawCorridors(worldContext);
       } else {
         drawMeadow(worldContext);
       }
+      drawArcade(worldContext, time);
       currentPens().forEach(pen => drawPen(worldContext, pen));
       drawBuildPreview(worldContext);
       const monsters = state.monsters.slice().sort((a, b) => {
@@ -1136,7 +1432,7 @@
           return;
         }
         event.preventDefault();
-        const point = canvasPoint(worldCanvas, event);
+        const point = worldPoint(event);
         runtime.worldPointer = event.pointerId;
         worldCanvas.setPointerCapture(event.pointerId);
         if (runtime.buildMode) {
@@ -1164,7 +1460,7 @@
           return;
         }
         event.preventDefault();
-        const point = canvasPoint(worldCanvas, event);
+        const point = worldPoint(event);
         if (runtime.buildMode && runtime.buildStart) {
           runtime.buildCurrent = point;
           return;
@@ -1182,7 +1478,7 @@
         }
         event.preventDefault();
         if (runtime.buildMode) {
-          runtime.buildCurrent = canvasPoint(worldCanvas, event);
+          runtime.buildCurrent = worldPoint(event);
           finishPen();
         } else {
           finishDrag();
@@ -1193,13 +1489,14 @@
       worldCanvas.addEventListener("contextmenu", event => event.preventDefault());
       $("#build-pen").addEventListener("click", () => setBuildMode(!runtime.buildMode));
       $("#lock-all").addEventListener("click", toggleAllPens);
+      $("#replay-level").addEventListener("click", replayLevel);
       $$("[data-world]").forEach(button => {
         button.addEventListener("click", () => switchWorld(button.dataset.world));
       });
       $("#listen-world").addEventListener("click", () => {
         speak(runtime.buildMode ?
           "Glisse sur le sol pour tracer un grand rectangle, puis relâche pour créer l’enclos." :
-          "Glisse un monstre pour le déplacer. Pour construire une maison, appuie sur Construire. Touche le cadenas pour ouvrir ou fermer la porte.");
+          "Glisse un monstre pour le déplacer et ramasser les étoiles. Évite les rochers. Les tapis-ressorts font rebondir les monstres sans leur faire mal. Pour construire une maison, appuie sur Construire. Touche le cadenas pour ouvrir ou fermer la porte.");
       });
     }
 
@@ -1241,13 +1538,14 @@
       }
     });
     $("#reset-world").addEventListener("click", () => {
-      const confirmed = window.confirm("Effacer tous les monstres et tous les enclos de cet appareil ?");
+      const confirmed = window.confirm("Effacer tous les monstres, les enclos et les étoiles de cet appareil ?");
       if (!confirmed) {
         return;
       }
       state = freshState();
       runtime.images.clear();
       runtime.motions.clear();
+      runtime.trapCooldowns.clear();
       saveState();
       updateHome();
       updateWorldUI();
