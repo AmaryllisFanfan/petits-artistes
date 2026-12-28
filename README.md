@@ -81,9 +81,9 @@ node --check monde3d.js
 node --test
 ```
 
-Les 22 tests couvrent les collisions, les portes ouvertes et verrouillées, les
+Les 23 tests couvrent les collisions, les portes ouvertes et verrouillées, les
 murs et les rochers, les étoiles, les ressorts, la construction des enclos et
-les conversions de coordonnées de la caméra 3D.
+les conversions de coordonnées de la caméra 3D, y compris à hauteur de monstre.
 
 Ces commandes sont aussi exécutées automatiquement par GitHub Actions sur
 chaque pull request et à chaque modification de `main`. Le robot est défini

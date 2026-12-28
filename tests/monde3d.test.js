@@ -31,6 +31,17 @@ test("projection et conversion du pointeur sont inverses", () => {
   });
 });
 
+test("projection et conversion du pointeur sont inverses à hauteur de monstre", () => {
+  [40, 80, 120].forEach(height => {
+    [[120, 120], [500, 320], [880, 520]].forEach(([x, y]) => {
+      const projected = world3d.project(x, y, ASPECT, height);
+      const point = world3d.unproject(projected.x, projected.y, ASPECT, height);
+      closeTo(point.x, x);
+      closeTo(point.y, y);
+    });
+  });
+});
+
 test("la perspective respecte la gauche, la droite et la profondeur", () => {
   assert.ok(world3d.project(100, 320, ASPECT).x < world3d.project(900, 320, ASPECT).x);
   assert.ok(world3d.project(500, 100, ASPECT).y > world3d.project(500, 540, ASPECT).y);

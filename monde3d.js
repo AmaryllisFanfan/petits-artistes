@@ -87,7 +87,8 @@
     return { x: clip[0] / w, y: clip[1] / w, z: clip[2] / w };
   }
 
-  function unproject(ndcX, ndcY, aspect) {
+  function unproject(ndcX, ndcY, aspect, height) {
+    const planeHeight = height || 0;
     const forward = normalize(subtract(CENTER, EYE));
     const right = normalize(cross(forward, UP));
     const cameraUp = cross(right, forward);
@@ -100,7 +101,7 @@
     if (direction[1] >= -0.0001) {
       return null;
     }
-    const distance = -EYE[1] / direction[1];
+    const distance = (planeHeight - EYE[1]) / direction[1];
     return {
       x: EYE[0] + direction[0] * distance + WORLD_WIDTH / 2,
       y: EYE[2] + direction[2] * distance + WORLD_HEIGHT / 2
@@ -552,11 +553,11 @@
       drawTransparent(model);
     }
 
-    function screenToWorld(clientX, clientY) {
+    function screenToWorld(clientX, clientY, height) {
       const rect = canvas.getBoundingClientRect();
       const ndcX = (clientX - rect.left) / rect.width * 2 - 1;
       const ndcY = 1 - (clientY - rect.top) / rect.height * 2;
-      return unproject(ndcX, ndcY, rect.width / rect.height);
+      return unproject(ndcX, ndcY, rect.width / rect.height, height);
     }
 
     canvas.addEventListener("webglcontextlost", event => {

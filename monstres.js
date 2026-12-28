@@ -5,6 +5,7 @@
   const WORLD_HEIGHT = 640;
   const WORLD_MARGIN = 26;
   const MONSTER_RADIUS = 24;
+  const MONSTER_HIT_HEIGHTS = [40, 80, 120];
   const FENCE_THICKNESS = 12;
   const STORAGE_KEY = "pa2-monster-world-v1";
   const CORRIDOR_WALLS = [
@@ -813,10 +814,21 @@
       });
     }
 
-    function monsterAt(point) {
+    function monsterAt(point, event) {
+      const hitPoints = [point];
+      if (world3D && event) {
+        MONSTER_HIT_HEIGHTS.forEach(height => {
+          const raisedPoint = world3D.screenToWorld(event.clientX, event.clientY, height);
+          if (raisedPoint) {
+            hitPoints.push(raisedPoint);
+          }
+        });
+      }
       return state.monsters.slice().reverse().find(monster => {
         const position = monster.positions[state.currentWorld];
-        return position && Math.hypot(point.x - position.x, point.y - position.y) < 58;
+        return position && hitPoints.some(hitPoint => {
+          return Math.hypot(hitPoint.x - position.x, hitPoint.y - position.y) < 58;
+        });
       });
     }
 
@@ -1446,7 +1458,7 @@
           runtime.worldPointer = null;
           return;
         }
-        const monster = monsterAt(point);
+        const monster = monsterAt(point, event);
         if (monster) {
           const position = monster.positions[state.currentWorld];
           runtime.draggedId = monster.id;
