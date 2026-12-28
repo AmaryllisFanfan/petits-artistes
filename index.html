@@ -53,6 +53,7 @@
   }
   .card:active { transform: scale(0.95); }
   .card:hover { border-color: var(--primary); transform: translateY(-3px); }
+  .card-link { color: inherit; text-decoration: none; }
   .card svg { width: 96px; height: 96px; }
   .card .name { font-size: 1.05rem; font-weight: bold; text-align: center; }
   .card .level { font-size: 0.78rem; color: var(--text-light); background: var(--bg); padding: 3px 12px; border-radius: 999px; }
@@ -185,6 +186,22 @@
     <div class="card-grid" id="grid-graphisme"></div>
     <div class="section-title"><span>2️⃣ Je dessine un personnage</span><div class="line"></div></div>
     <div class="card-grid" id="grid-dessin"></div>
+    <div class="section-title"><span>3️⃣ Mon monde de monstres</span><div class="line"></div></div>
+    <div class="card-grid">
+      <a class="card card-link" href="monstres.html" style="max-width:280px; margin:0 auto;">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Monstre violet souriant">
+          <path d="M55 55 42 22l32 23M145 55l13-33-32 23" fill="#ffd166" stroke="#264653" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="30" y="42" width="140" height="130" rx="58" fill="#9b5de5" stroke="#264653" stroke-width="5"/>
+          <circle cx="75" cy="90" r="15" fill="white"/><circle cx="125" cy="90" r="15" fill="white"/>
+          <circle cx="78" cy="93" r="6" fill="#264653"/><circle cx="122" cy="93" r="6" fill="#264653"/>
+          <path d="M70 125q30 28 60 0" fill="none" stroke="#264653" stroke-width="6" stroke-linecap="round"/>
+          <path d="M58 168v14M142 168v14" stroke="#264653" stroke-width="10" stroke-linecap="round"/>
+        </svg>
+        <div class="name">👾 Mon monde de monstres</div>
+        <div class="level">Dessine · 3D · arcade</div>
+        <div class="stars-earned">Solo · sans chat · sans publicité</div>
+      </a>
+    </div>
     <div class="home-controls">
       <button class="btn btn-ghost" id="btn-settings">⚙️ Réglages</button>
     </div>
