@@ -124,7 +124,7 @@ button:disabled {
 
 main {
   margin: 0 auto;
-  max-width: 1280px;
+  max-width: 1440px;
   padding: 20px clamp(10px, 3vw, 30px) 32px;
 }
 
